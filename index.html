@@ -3403,6 +3403,15 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #prizeIcon :is(.food-icon,.dish-art){display:block;width:92%;height:auto;aspect-ratio:1;background-size:400% 400%;background-repeat:no-repeat}
 #wishPrize button{margin:6px auto 10px;width:80%;padding:8px}
 
+#prizeIcon[hidden]{display:none}
+#prizeList{max-height:38dvh;overflow:auto}
+#prizeList div{background:#44161ba8;border:1px solid #f7c278;border-radius:8px;margin:5px 0;padding:9px;font:bold 14px sans-serif}
+.feastFx{position:absolute;z-index:4;bottom:32%;right:calc(1% + var(--petSize)/2);color:#ffacff;pointer-events:none}
+.feastFx.gold{color:#ffe968}
+.feastFx i{position:absolute;font:bold 21px sans-serif;text-shadow:0 1px 2px #7b2c16,0 0 8px currentColor}
+#actors[data-feeling=golden] #honeySprite{filter:drop-shadow(0 0 8px #ffd149)}
+#actors[data-feeling=epicure] #honeySprite{filter:drop-shadow(0 0 8px #f8a4ff)}
+
 :root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-b83eb554e8.webp");--arthoney:url("assets/honey-99a21ea9ac.webp");--artmochi:url("assets/mochi-2b678deb31.webp");--artcocoa:url("assets/cocoa-19b1bd83f3.webp");--artoops:url("assets/oops-17b48dfddb.webp");--artrank0:url("assets/rank0-20c4a16813.webp");--artact0:url("assets/act0-04cc327262.webp");--artrank1:url("assets/rank1-ecc35d49b4.webp");--artact1:url("assets/act1-f750abce6b.webp");--artrank2:url("assets/rank2-c8f88bc52c.webp");--artact2:url("assets/act2-b93247a4bf.webp");--artbook:url("assets/book-3b25fcebf2.webp");--artevo01:url("assets/honey-meat-f57e63b9b1.webp");--artevo02:url("assets/honey-sea-6a1243ff89.webp");--artevo03:url("assets/honey-sweet-bd72f3bf49.webp");--artevo04:url("assets/honey-chili-296845a447.webp");--artevo05:url("assets/honey-garden-e263b731c3.webp");--artevo06:url("assets/honey-magic-14904277a1.webp");--artevo07:url("assets/honey-dark-af8dd9ace0.webp");--artevo11:url("assets/mochi-meat-161ec747f8.webp");--artevo12:url("assets/mochi-sea-410731f108.webp");--artevo13:url("assets/mochi-sweet-f11bcbf4aa.webp");--artevo14:url("assets/mochi-chili-bc91f951d4.webp");--artevo15:url("assets/mochi-garden-74cdeeb19e.webp");--artevo16:url("assets/mochi-magic-080ecc0364.webp");--artevo17:url("assets/mochi-dark-6ffd683f56.webp");--artevo21:url("assets/cocoa-meat-4a5a9ada37.webp");--artevo22:url("assets/cocoa-sea-2e75612e1a.webp");--artevo23:url("assets/cocoa-sweet-8b963f8d77.webp");--artevo24:url("assets/cocoa-chili-e34e2aa0ce.webp");--artevo25:url("assets/cocoa-garden-b402d416e3.webp");--artevo26:url("assets/cocoa-magic-a883a78db7.webp");--artevo27:url("assets/cocoa-dark-36eeb01b36.webp")}
 body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .icon-book{background-image:none!important}</style>
 <meta property="og:type" content="website">
@@ -3456,7 +3465,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 
     <!-- 中部：锅 + 菜肴揭晓 -->
     <section id="lobby" aria-label="餐厅大厅">
-  <h1><small>3.6 · 幸福满满</small>连击厨房</h1>
+  <h1><small>3.7 · 仓鼠盛宴</small>连击厨房</h1>
   <div class="welcome">
     <button id="enterKitchen">开锅喂仓鼠</button>
     <nav><button id="chefOpen">我的厨房</button><button id="browse">料理图鉴</button><button id="badges">成就</button><button id="options">设置</button></nav>
@@ -3631,7 +3640,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <select id="feedPolicy" aria-label="选择投喂方式"></select>
 <select id="feedTaste" aria-label="优先风味"></select>
 <p>多道菜时只喂一道，其余照常计分、收录。只有一道菜时直接投喂。手动模式下持续长按连抽，会临时优先满足心愿。</p>
-<p>在成长册点击未解锁分支可追踪。追踪优先会自动挑选对应料理，未设目标时优先满足心愿。</p><p>幸福满 100 时，满足心愿记录 +1，发放奖励后归零。幸福达到 80 时，每次投喂额外获得基础成长的 20%。心愿持续 3 锅，满足后立即更换。喂到想吃的料理额外获得基础成长值的 100%，初尝再加 30%。自动模式优先条件相同时，选择成长值最高的一道。</p>
+<p>在成长册点击未解锁分支可追踪。追踪优先会自动挑选对应料理，未设目标时优先满足心愿。</p><p>仅投喂选中的菜才有奖励。喂史诗菜，成长和幸福各升 1 级，喂传说或神话菜各升 2 级。满级后每级折为 100 成长。幸福每升一级额外领一次奖励，不扣进度。幸福满 100 时，满足心愿记录 +1，发放奖励后归零。幸福达到 80 时，每次投喂额外获得基础成长的 20%。心愿持续 3 锅，满足后立即更换。喂到想吃的料理额外获得基础成长值的 100%，初尝再加 30%。自动模式优先条件相同时，选择成长值最高的一道。</p>
 <button id="applyPolicy">确定</button></dialog>
 <dialog class="social" id="chooseMeal">
 <h2 id="mealWish"></h2><small>数字为成长值 · 全部料理照常计分和收录</small>
@@ -3640,10 +3649,10 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 
 <dialog class="social" id="wishPrize" aria-labelledby="prizeCount">
 <small>♥　幸 福 100 / 100　♥</small><h2 id="prizeCount"></h2><p id="prizeRecord"></p>
-<div id="prizeIcon"></div><b id="prizeTitle"></b><p id="prizeDesc"></p>
+<div id="prizeList"></div><div id="prizeIcon"></div><b id="prizeTitle"></b><p id="prizeDesc"></p>
 <button data-dismiss>收下礼物</button><small id="prizeNext"></small>
 </dialog>
 
-  <script src="assets/game-dbd9fea82c.js" onerror="document.getElementById('boot').hidden=false"></script>
+  <script src="assets/game-a79d2f7d03.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
