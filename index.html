@@ -2830,7 +2830,6 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #lobby {position:absolute;inset:0;z-index:270;background:#632b1d var(--arthall) center/100% 100%;text-align:center;color:#ffefbf}
 #lobby h1 {position:absolute;top:11%;width:100%;font:bold clamp(34px,min(13vw,6dvh),52px)/1.15 "Microsoft YaHei",sans-serif;margin:0;letter-spacing:4px;
  color:#ffde84;text-shadow:0 3px #bd571a,0 6px #481f1a,3px 0 #481f1a,-3px 0 #481f1a,0 -3px #481f1a,0 7px 14px #31101b}
-#lobby h1 small {display:block;font-size:.36em;letter-spacing:1px;margin-bottom:8px;color:#fff3cc;text-shadow:0 2px 2px #351420,0 0 8px #180c1b}
 .welcome {position:absolute;top:72%;width:100%;display:grid;justify-items:center;gap:clamp(6px,1.25dvh,12px)}
 #lobby button,#homeKitchen {border:2px solid #491b10;border-radius:9px;color:#fff1c6;background:linear-gradient(#914624,#632718);box-shadow:inset 0 2px #dc8940,0 3px #44160d;cursor:pointer;font:bold 14px "Microsoft YaHei",sans-serif;padding:8px 14px}
 #lobby #enterKitchen {width:68%;font-size:clamp(18px,3dvh,24px);letter-spacing:4px;color:#53210e;padding:1.4dvh 0;background:linear-gradient(#ffe68c,#ffab3d);box-shadow:inset 0 3px #fff6b1,0 4px #6e2e15}
@@ -3465,11 +3464,11 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 
     <!-- 中部：锅 + 菜肴揭晓 -->
     <section id="lobby" aria-label="餐厅大厅">
-  <h1><small>3.7 · 仓鼠盛宴</small>连击厨房</h1>
+  <h1>连击厨房</h1>
   <div class="welcome">
     <button id="enterKitchen">开锅喂仓鼠</button>
     <nav><button id="chefOpen">我的厨房</button><button id="browse">料理图鉴</button><button id="badges">成就</button><button id="options">设置</button></nav>
-    <div id="summary"></div>
+    <div id="summary" aria-live="polite"></div>
   </div>
   <div id="sheet" hidden><h2 id="sheetTitle"></h2><div id="details"></div><button id="saveOpen">迁移存档</button><button id="achieveShare">分享成绩</button><button id="backLobby">返回大厅</button></div>
 </section>
@@ -3653,6 +3652,6 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <button data-dismiss>收下礼物</button><small id="prizeNext"></small>
 </dialog>
 
-  <script src="assets/game-a79d2f7d03.js" onerror="document.getElementById('boot').hidden=false"></script>
+  <script src="assets/game-c58f975775.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
