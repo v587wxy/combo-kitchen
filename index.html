@@ -3014,7 +3014,7 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 }
 .plate:before {display:none}
 #codexBody .shadowFood .plate {filter:brightness(0.55) grayscale(1)}
-#codexBody .codex-icon-wrap:has(.plate),#codexBody .codex-dish-art.plate {width:66px;height:66px}
+#codexBody .is-dish .codex-icon-wrap,#codexBody .shadowFood:has(.plate) {width:66px;height:66px}
 #codexBody [data-detail] {cursor:zoom-in}
 #codexBody [data-detail]:hover {border-color:#ffcf64}
 #foodDetail {margin:auto;width:min(94vw,354px);padding:15px;background:#3b201c;border:3px double #ffcb73;border-radius:15px;color:#ffedbe;text-align:center}
@@ -3028,7 +3028,16 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #cookMeter {color:#ffdd80}
 #gameContainer .card-name {white-space:nowrap;letter-spacing:0}
 #growth {width:72%}
-#gameContainer .new-showcase-dish-wrap:has(.plate),#gameContainer .new-showcase-dish-wrap .plate{width:76px;height:76px}
+/* 菜肴由图标自身绘制稀有度框，避免容器的第二层边框裁切右下角。 */
+#gameContainer .new-showcase-dish-wrap {width:76px;height:76px}
+#gameContainer .new-showcase-dish-wrap,
+#codexBody .is-dish .codex-icon-wrap {
+  border:0;background:transparent;overflow:visible;
+  grid-template:100% / 100%;flex-shrink:0
+}
+#gameContainer .new-showcase-dish-wrap .plate,
+#codexBody .is-dish .codex-dish-art.plate {width:100%;height:100%;box-sizing:border-box}
+#codexBody .codex-icon-wrap,#gameContainer .new-showcase-icon-wrap {flex-shrink:0}
 #gameContainer .new-showcase-list {min-height:0;overflow-y:auto}
 #gameContainer .new-showcase-list .souvenir .plate {width:min(55vw,220px,34dvh)}
 #gameContainer .new-showcase-name {flex-wrap:wrap}
@@ -3375,6 +3384,6 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 </dialog>
 <button id="assetRetry" hidden>部分图片未加载 · 点击重试</button>
 <div id="storageNotice" hidden>进度暂时无法保存</div>
-  <script src="assets/game-f2beea2bb2.js" onerror="document.getElementById('boot').hidden=false"></script>
+  <script src="assets/game-09e64b738f.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
