@@ -3110,10 +3110,10 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 .dish-art.sheet13{background-image:var(--art13)!important}
 .dish-art.sheet14{background-image:var(--art14)!important}
 .dish-art.sheet15{background-image:var(--art15)!important}
-.dish-art.sheet16,.icon-book{background-image:var(--art16)!important}
+.dish-art.sheet16{background-image:var(--art16)!important}
 
 .food-icon,.icon-book {background-size:400% 400%!important;image-rendering:auto;background-repeat:no-repeat}
-.icon-book {background-position:0 100%}
+.icon-book {background-image:var(--artbook)!important;background-position:center;background-size:100% 100%!important}
 #codexBody .codex-icon-wrap:has(.codex-ing-icon) {width:52px;height:52px;background:radial-gradient(#ffe5a7,#d59556)}
 #codexBody .codex-ing-icon {width:44px;height:44px}
 #codexBody .codex-card.is-dish,#gameContainer .dish-row {border-color:var(--dish-accent,#82512c)}
@@ -3362,16 +3362,37 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 .branch[data-form="0"] i{background-size:300% 200%;background-position:100% 100%}
 .branch small{color:#ffcd86;font-size:11px}
 .branch span{height:3px;width:84%;background:linear-gradient(90deg,#7ee7b2 var(--pct),#240f16 var(--pct))}
-#actors:not([data-reaction="oops"]) #honeySprite.evolved{background:var(--skin) 0 0/400% 100% no-repeat;image-rendering:pixelated;clip-path:none;translate:0 var(--lift)}
+#actors:not([data-reaction="oops"]):not([data-reaction="rest"]) #honeySprite.evolved{background:var(--skin) 0 0/400% 100% no-repeat;image-rendering:pixelated;clip-path:none;translate:0 var(--lift)}
 @media(prefers-reduced-motion:no-preference){
- #actors:not([data-reaction="oops"]) #honeySprite.evolved:is(.acting,:not([data-frame="stage"])),.branch:not([data-form="0"]) i{animation:branchPlay .8s steps(4) infinite}
+ #actors:not([data-reaction="oops"]):not([data-reaction="rest"]) #honeySprite.evolved:is(.acting,:not([data-frame="stage"])),.branch:not([data-form="0"]) i{animation:branchPlay .8s steps(4) infinite}
 }
 @keyframes branchPlay{to{background-position:133.33333% 0}}
 @media(max-width:365px){.branchGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 #logbook #sharePet{width:100%;margin:0 0 6px;padding:8px;font-size:14px;background:linear-gradient(#ffdb81,#f79938);color:#472017}
+#feedBar{inset:2% 3% auto;align-items:flex-start;flex-direction:row-reverse}
+#feedBar #speech{position:relative;text-align:center;color:#572917;background:#fff4cf;border:2px solid #a7512e;border-radius:16px 16px 5px 16px;box-shadow:0 2px #49201d66,inset 0 0 0 2px #fffdf1;max-width:69%;padding:5px 10px;line-height:1.3;font-size:clamp(11px,1.6dvh,14px)}
+#speech:after{content:"";position:absolute;bottom:-6px;right:30%;border:6px solid transparent;border-bottom:0;border-top-color:#fff4cf}
+#speech small{display:block;color:#975032;font:600 clamp(10px,1.27dvh,12px)/1.3 sans-serif}
+#actors #happiness{position:absolute;top:auto;right:calc(1% + var(--petSize)/2);transform:translateX(50%);white-space:nowrap;color:#fff3bb;background:#702037f2;border:1px solid #ffb688;padding:2px 7px;border-radius:12px;font:bold clamp(10px,1.36dvh,13px)/1.25 sans-serif;z-index:6;box-shadow:0 2px #41152866}
+#gameContainer #actors{container-type:inline-size;max-width:min(54dvh,calc(76dvh - 174px))}
+@media(max-height:650px){#gameContainer #actors{max-width:min(46dvh,calc(68dvh - 154px))}}
+#actors #happiness{bottom:min(calc(10% + var(--petHeight,38cqw)),calc(96% - 72px))}
+#actors #mood{top:36%;right:2%;font-size:clamp(15px,2.6dvh,23px)}
+#encounter[open]{position:fixed;top:auto;bottom:4dvh;margin:0 auto;width:min(94vw,410px);max-height:44dvh;text-align:center;overflow:auto;padding:12px}
+#encounter::backdrop{background:linear-gradient(transparent 48%,#2a1113be)}
+#encounter h2{margin:4px 0;color:#ffe098;font-size:19px}
+#encounter p{margin:6px 0;font-size:14px}
+#encounter button{display:block;margin:7px auto;width:96%;font-size:14px;padding:8px}
+#encounter button:disabled{opacity:.6}
+#encounter small{color:#ffbf83}
+@media(max-height:700px){#feedBar #speech{padding:2px 6px;font-size:11px}#actors #happiness{padding:1px 5px;font-size:10px}}
 
-:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-0d651c67da.webp");--arthoney:url("assets/honey-df58dffae6.webp");--artmochi:url("assets/mochi-7e70719f51.webp");--artcocoa:url("assets/cocoa-a0801001fd.webp");--artoops:url("assets/oops-a4b69c9258.webp");--artrank0:url("assets/rank0-986a823407.webp");--artact0:url("assets/act0-f86c8891bb.webp");--artrank1:url("assets/rank1-45bb76a16d.webp");--artact1:url("assets/act1-3f3eadf765.webp");--artrank2:url("assets/rank2-98260afabe.webp");--artact2:url("assets/act2-fa454fd272.webp");--artevo01:url("assets/honey-meat-f57e63b9b1.webp");--artevo02:url("assets/honey-sea-6a1243ff89.webp");--artevo03:url("assets/honey-sweet-bd72f3bf49.webp");--artevo04:url("assets/honey-chili-296845a447.webp");--artevo05:url("assets/honey-garden-e263b731c3.webp");--artevo06:url("assets/honey-magic-14904277a1.webp");--artevo07:url("assets/honey-dark-af8dd9ace0.webp");--artevo11:url("assets/mochi-meat-161ec747f8.webp");--artevo12:url("assets/mochi-sea-410731f108.webp");--artevo13:url("assets/mochi-sweet-f11bcbf4aa.webp");--artevo14:url("assets/mochi-chili-bc91f951d4.webp");--artevo15:url("assets/mochi-garden-74cdeeb19e.webp");--artevo16:url("assets/mochi-magic-080ecc0364.webp");--artevo17:url("assets/mochi-dark-6ffd683f56.webp");--artevo21:url("assets/cocoa-meat-4a5a9ada37.webp");--artevo22:url("assets/cocoa-sea-2e75612e1a.webp");--artevo23:url("assets/cocoa-sweet-8b963f8d77.webp");--artevo24:url("assets/cocoa-chili-e34e2aa0ce.webp");--artevo25:url("assets/cocoa-garden-b402d416e3.webp");--artevo26:url("assets/cocoa-magic-a883a78db7.webp");--artevo27:url("assets/cocoa-dark-36eeb01b36.webp")}
+@media(max-height:700px){#actors #happiness{bottom:min(calc(10% + var(--petHeight)),calc(96% - 56px))}}
+#actors[data-reaction="rest"] #mood{top:auto;bottom:47%}
+#actors[data-feeling="bad"] #honeySprite{filter:sepia(.48) hue-rotate(245deg) drop-shadow(0 2px 2px #45092180)}
+
+:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-b83eb554e8.webp");--arthoney:url("assets/honey-99a21ea9ac.webp");--artmochi:url("assets/mochi-2b678deb31.webp");--artcocoa:url("assets/cocoa-19b1bd83f3.webp");--artoops:url("assets/oops-17b48dfddb.webp");--artrank0:url("assets/rank0-20c4a16813.webp");--artact0:url("assets/act0-04cc327262.webp");--artrank1:url("assets/rank1-ecc35d49b4.webp");--artact1:url("assets/act1-f750abce6b.webp");--artrank2:url("assets/rank2-c8f88bc52c.webp");--artact2:url("assets/act2-b93247a4bf.webp");--artbook:url("assets/book-3b25fcebf2.webp");--artevo01:url("assets/honey-meat-f57e63b9b1.webp");--artevo02:url("assets/honey-sea-6a1243ff89.webp");--artevo03:url("assets/honey-sweet-bd72f3bf49.webp");--artevo04:url("assets/honey-chili-296845a447.webp");--artevo05:url("assets/honey-garden-e263b731c3.webp");--artevo06:url("assets/honey-magic-14904277a1.webp");--artevo07:url("assets/honey-dark-af8dd9ace0.webp");--artevo11:url("assets/mochi-meat-161ec747f8.webp");--artevo12:url("assets/mochi-sea-410731f108.webp");--artevo13:url("assets/mochi-sweet-f11bcbf4aa.webp");--artevo14:url("assets/mochi-chili-bc91f951d4.webp");--artevo15:url("assets/mochi-garden-74cdeeb19e.webp");--artevo16:url("assets/mochi-magic-080ecc0364.webp");--artevo17:url("assets/mochi-dark-6ffd683f56.webp");--artevo21:url("assets/cocoa-meat-4a5a9ada37.webp");--artevo22:url("assets/cocoa-sea-2e75612e1a.webp");--artevo23:url("assets/cocoa-sweet-8b963f8d77.webp");--artevo24:url("assets/cocoa-chili-e34e2aa0ce.webp");--artevo25:url("assets/cocoa-garden-b402d416e3.webp");--artevo26:url("assets/cocoa-magic-a883a78db7.webp");--artevo27:url("assets/cocoa-dark-36eeb01b36.webp")}
 body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .icon-book{background-image:none!important}</style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="连击厨房 · 你会做出哪道离谱料理？">
@@ -3380,7 +3401,8 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <meta property="og:url" content="https://v587wxy.github.io/combo-kitchen/"><link rel="canonical" href="https://v587wxy.github.io/combo-kitchen/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" as="image" href="assets/hall-d6f54eed31.webp"></head>
+<link rel="preload" as="image" href="assets/hall-d6f54eed31.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/chef-b83eb554e8.webp"><link rel="preload" as="image" href="assets/stage-16e333f9a4.webp"><link rel="preload" as="image" href="assets/style-sample-53dbbedacf.webp"></head>
 <body class="atHome"><button id="boot" style="position:fixed;z-index:9999;top:10%" hidden onclick="location.reload()">游戏加载失败，点此重试</button><noscript>请在支持 JavaScript 的手机浏览器中打开本游戏。</noscript>
   <div class="game-container" id="gameContainer">
     <!-- 顶部 HUD -->
@@ -3423,7 +3445,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 
     <!-- 中部：锅 + 菜肴揭晓 -->
     <section id="lobby" aria-label="餐厅大厅">
-  <h1><small>3.4 · 我的进化图鉴</small>连击厨房</h1>
+  <h1><small>3.5 · 鼠鼠的心里话</small>连击厨房</h1>
   <div class="welcome">
     <button id="enterKitchen">开锅喂仓鼠</button>
     <nav><button id="chefOpen">我的厨房</button><button id="browse">料理图鉴</button><button id="badges">成就</button><button id="options">设置</button></nav>
@@ -3439,7 +3461,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <dialog id="pantry" class="social"><h2>厨房备货</h2><p>任选一档，列出的食材抽取权重变成 3 倍。下次抽卡起持续生效，随时可换。首锅教学、新品尝鲜和传说概率保持原样。</p><div id="supply"></div><button onclick="this.closest('dialog').close()">返回厨房</button></dialog>
 <dialog id="logbook" class="social"><div class="albumHead"><h2 id="petTitle">仓鼠成长册</h2><button aria-label="回厨房" onclick="this.closest('dialog').close()">×</button></div><div id="petChoices"></div><div id="evolution"></div><p>成长足迹 · 点击预览动作</p><div id="islands"></div></dialog>
 <section class="pot-zone" id="potZone" aria-label="烹饪锅">
-      <div id="feedBar"><span id="wishLabel"></span><button id="modeOpen">手动 ▾</button></div><div id="actors" aria-hidden="true"><div id="chefSprite"></div><div id="honeySprite"></div><span id="mood"></span></div>
+      <div id="feedBar"><div id="speech" aria-live="polite"><span id="wishLabel"></span><small id="wishTurns"></small></div><button id="modeOpen">手动 ▾</button></div><div id="actors" aria-hidden="true"><div id="chefSprite"></div><div id="honeySprite"></div><span id="mood"></span><span id="happiness"></span></div>
       <div class="pot-scene" id="potScene">
         <div class="pot-assembly" id="potAssembly">
           <div class="pot-lid" id="potLid" aria-hidden="true">
@@ -3598,11 +3620,13 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <select id="feedPolicy" aria-label="选择投喂方式"></select>
 <select id="feedTaste" aria-label="优先风味"></select>
 <p>多道菜时只喂一道，其余照常计分、收录。只有一道菜时直接投喂。手动模式下持续长按连抽，会临时优先满足心愿。</p>
-<p>在成长册点击未解锁分支可追踪。追踪优先会自动挑选对应料理，未设目标时优先满足心愿。</p><p>心愿持续 3 锅，满足后立即更换。满足心愿额外获得基础成长值的 100%，初尝再加 30%。自动模式优先条件相同时，选择成长值最高的一道。</p>
+<p>在成长册点击未解锁分支可追踪。追踪优先会自动挑选对应料理，未设目标时优先满足心愿。</p><p>幸福达到 80 时，每次投喂额外获得基础成长的 20%。心愿持续 3 锅，满足后立即更换。满足心愿额外获得基础成长值的 100%，初尝再加 30%。自动模式优先条件相同时，选择成长值最高的一道。</p>
 <button id="applyPolicy">确定</button></dialog>
 <dialog class="social" id="chooseMeal">
 <h2 id="mealWish"></h2><small>数字为成长值 · 全部料理照常计分和收录</small>
 <div id="mealOptions"></div><button data-meal="once">仅这次自动选 · 心愿优先</button></dialog>
-  <script src="assets/game-a9f3828ecb.js" onerror="document.getElementById('boot').hidden=false"></script>
+<dialog class="social" id="encounter" aria-labelledby="eventName"><small>✦ 厨房小插曲 ✦</small><h2 id="eventName"></h2><p id="eventText"></p><button></button><button></button></dialog>
+
+  <script src="assets/game-68b4539a7a.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
