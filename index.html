@@ -3129,6 +3129,9 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 @keyframes glint {from{opacity:.2}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.plate,.plate:after{animation:none!important}}
 
+#potZone{background-image:var(--artstage)}
+#chefSprite{background-image:var(--artchef)}
+#honeySprite{background-image:var(--arthoney)}
 #lobby nav {gap:5px}
 #lobby nav button {padding:8px 10px;font-size:13px}
 #lobby .welcome {top:71.5%}
@@ -3167,8 +3170,72 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 @media(max-width:350px),(max-height:620px){#lobby nav button{padding:6px;font-size:12px}.social button,.fileButton{font-size:13px;padding:8px}#lobby .welcome{gap:7px}#newShowcase .new-showcase-name{font-size:14px}}
 
 #newShowcaseList:has(.souvenir){display:block;text-align:center} #newShowcaseList:has(.souvenir) button.mini{width:auto;padding:7px 10px!important}
+#islands div{padding:7px 4px;margin:4px 0;border-radius:6px;background:#30191a;color:#ffe6ae;font-size:13px}
+#islands .current{outline:2px solid #f8af47}
+#islands .future{color:#bba39b}
+#pantry{max-height:94dvh;overflow:auto;text-align:center}
+#supply{display:grid;gap:5px;grid-template-columns:1fr 1fr;margin:8px 0}
+#supply button{margin:0;padding:6px 2px;min-width:0;line-height:1.25;background:#49271f;color:#fff0c4;border:1px solid #a66b45;box-shadow:none}
+#supply button:first-child{grid-column:span 2}
+#supply button[aria-pressed=true]{background:#743b1b;border:2px solid #ffc547}
+#supply b,#supply small{display:block}
+#supply small{font-size:11px;color:#ffd993;white-space:normal}
+#supply i{display:inline-block;width:25px;height:25px}
+#pantry p,#islands p{font:13px/1.5 sans-serif}
+#dishBoard .dish-used .flavor{background:#723821;color:#ffdf8a;border-radius:3px;font:bold 10px/1.2 sans-serif;padding:0 3px;white-space:nowrap}
+#gameContainer:has(#bay.feast) #unlockToast{top:8%}
+#bay.feast #petInfo{color:#ffda73}
 
-:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp")}
+#gameContainer{grid-template-rows:14fr 37fr 8fr 29fr 12fr}
+#potZone{grid-row:2;background-size:100% 100%;background-position:center 60%;border-block:2px solid #a96028;padding:0;overflow:hidden}
+#potZone:before,#potZone:after{display:none}
+.atHome :is(#potZone,#chefSprite,#honeySprite){background-image:none}
+#actors{position:absolute;inset:0;margin:auto;max-width:58dvh;pointer-events:none;z-index:3}
+#chefSprite,#honeySprite{position:absolute;background-repeat:no-repeat;aspect-ratio:1;bottom:7%;filter:drop-shadow(0 3px 1px #30090d80)}
+#chefSprite{left:0;width:61%;background-size:200% 200%}
+#honeySprite{right:1%;bottom:9%;width:var(--petSize);background-size:300% 200%;transition:width .5s}
+#chefSprite[data-frame="1"]{background-position:100% 0}
+#chefSprite[data-frame="2"]{background-position:0 100%}
+#chefSprite[data-frame="3"]{background-position:100% 100%}
+#honeySprite[data-frame="1"]{background-position:50% 0}
+#honeySprite[data-frame="2"]{background-position:100% 0}
+#honeySprite[data-frame="3"]{background-position:0 100%}
+#honeySprite[data-frame="4"]{background-position:50% 100%}
+#honeySprite[data-frame="5"]{background-position:100% 100%}
+#mood{position:absolute;right:15%;top:17%;color:#ff7671;font:900 24px sans-serif;text-shadow:0 2px #481a13,1px 0 #fff4b8}
+#potScene{position:absolute;inset:0;pointer-events:none}
+#potAssembly{position:absolute;left:29%;bottom:5%;width:29%;opacity:0}
+#gameContainer #potStatus{position:absolute;left:50%;transform:translateX(-50%);top:2%;margin:0;white-space:nowrap;background:#351823d9;border:1px solid #e5ac55}
+#dishBoard{top:4px;bottom:4px}
+#potZone.feast #dishBoard{visibility:hidden}
+#gameContainer #actors .bite{position:absolute;left:42%;top:63%;width:13%;height:auto;z-index:9;animation:toss .38s ease-in both}
+@keyframes toss{50%{left:55%;top:30%}100%{left:72%;top:57%;opacity:0}}
+#bay{grid-row:3;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:58% 42%;gap:0 6px;min-height:0;padding:2px 8px;background:#52251a}
+#pet,#stock{background:#3c1a18;color:#ffe295;border:1px solid #dc9844;border-radius:7px;font:700 clamp(10px,1.48dvh,14px) sans-serif;cursor:pointer;white-space:nowrap;padding:0}
+#stock{color:#51220e;background:linear-gradient(#fff0ac,#ffaf37)}
+#bay #growth{grid-column:span 2;position:static;transform:none;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;font-size:10px;border:0;padding:0}
+#bay #growth div{width:30%;margin:0}
+#petInfo i{display:block;height:3px;background:linear-gradient(to right,#71f4ac var(--fed),#241323 var(--fed));width:84%;margin:2px auto 0;border-radius:4px}
+#logbook{max-height:94dvh;overflow:auto;text-align:center}
+#gameContainer #handLayout .hand-card{background:linear-gradient(#fff5cd,#ffd98e);box-shadow:inset 0 0 0 2px #fff2c7,0 2px #431e10}
+#handLayout .hand-card :is(.card-name,.card-category){color:#612d1c;text-shadow:none}
+#handLayout .hand-card .card-icon{filter:drop-shadow(0 2px 0 #a2624266)}
+#gameContainer #handLayout .hand-card.rarity-rare{background:linear-gradient(#fff1a9,#ffbf4a)}
+#gameContainer #handLayout .hand-card.rarity-legendary{background:linear-gradient(#ffe4fe,#e3aeff)}
+@media(max-height:650px){#gameContainer{grid-template-rows:15fr 33fr 9fr 28fr 15fr}#actors{max-width:49dvh}#pet,#stock{font-size:10px}#potStatus{font-size:10px;padding:2px 8px}}
+
+#potZone.showing-results:not(.feast) #actors{filter:brightness(.44)}
+#gameContainer #potZone.showing-results #potStatus{display:none}
+#gameContainer #handLayout .hand-slot{background:radial-gradient(ellipse at 50% 30%,#fff2cb,#f7c477);border:2px solid #b96825;box-shadow:inset 0 0 0 2px #fff0b3,0 2px #491b10}
+#gameContainer #handLayout .hand-slot .slot-mark{font:900 24px Georgia;color:#b76526;text-shadow:0 2px #fff1bf}
+#gameContainer .top-zone{background:linear-gradient(#451f16df,#55210ad1);box-shadow:inset 0 -2px #c88238}
+#gameContainer #totalScore{color:#ffe99c}
+#gameContainer .hand-zone{padding-bottom:3px}
+#gameContainer #stock{border:2px solid #e49732;box-shadow:inset 0 0 0 1px #fff2b3}
+#honeySprite[data-frame="1"]{clip-path:inset(0 7% 0 0)}
+#honeySprite[data-frame="4"]{clip-path:inset(0 3% 0 0)}
+
+:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-0d651c67da.webp");--arthoney:url("assets/honey-df58dffae6.webp")}
 body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .icon-book{background-image:none!important}</style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="连击厨房 · 你会做出哪道离谱料理？">
@@ -3220,17 +3287,23 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 
     <!-- 中部：锅 + 菜肴揭晓 -->
     <section id="lobby" aria-label="餐厅大厅">
-  <h1><small>✦　暗 黑 料 理　✦</small>连击厨房</h1>
+  <h1><small>猫猫与贪吃仓鼠</small>连击厨房</h1>
   <div class="welcome">
-    <button id="enterKitchen">开始烹饪</button>
+    <button id="enterKitchen">开锅喂蜂蜜</button>
     <nav><button id="chefOpen">我的厨房</button><button id="browse">料理图鉴</button><button id="badges">成就</button><button id="options">设置</button></nav>
     <div id="summary"></div>
   </div>
   <div id="sheet" hidden><h2 id="sheetTitle"></h2><div id="details"></div><button id="saveOpen">迁移存档</button><button id="achieveShare">分享成绩</button><button id="backLobby">返回大厅</button></div>
 </section>
 <button id="homeKitchen">大厅</button>
-<div id="growth" role="button" tabindex="0" aria-label="查看升级条件"><span id="goal"></span><div><i id="meter"></i></div></div>
+<section id="bay">
+<button id="pet" type="button" aria-label="查看蜂蜜成长册"><span id="petInfo"></span></button>
+<button id="stock" type="button"></button><div id="growth" role="button" tabindex="0" aria-label="查看升级条件"><span id="goal"></span><div><i id="meter"></i></div></div>
+</section>
+<dialog id="pantry" class="social"><h2>厨房备货</h2><p>任选一档，列出的食材抽取权重变成 3 倍。下次抽卡起持续生效，随时可换。首锅教学、新品尝鲜和传说概率保持原样。</p><div id="supply"></div><button onclick="this.closest('dialog').close()">返回厨房</button></dialog>
+<dialog id="logbook" class="social"><h2>蜂蜜的成长册</h2><p>猫猫负责做饭，蜂蜜负责吃光！每锅自动投喂一次，吃得越多，腮帮越鼓，解锁新称号。</p><div id="islands"></div><button onclick="this.closest('dialog').close()">回厨房</button></dialog>
 <section class="pot-zone" id="potZone" aria-label="烹饪锅">
+      <div id="actors" aria-hidden="true"><div id="chefSprite"></div><div id="honeySprite"></div><span id="mood"></span></div>
       <div class="pot-scene" id="potScene">
         <div class="pot-assembly" id="potAssembly">
           <div class="pot-lid" id="potLid" aria-hidden="true">
@@ -3384,6 +3457,6 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 </dialog>
 <button id="assetRetry" hidden>部分图片未加载 · 点击重试</button>
 <div id="storageNotice" hidden>进度暂时无法保存</div>
-  <script src="assets/game-09e64b738f.js" onerror="document.getElementById('boot').hidden=false"></script>
+  <script src="assets/game-833e14df19.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
