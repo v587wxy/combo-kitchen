@@ -3132,6 +3132,9 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #potZone{background-image:var(--artstage)}
 #chefSprite{background-image:var(--artchef)}
 #honeySprite{background-image:var(--arthoney)}
+#actors[data-pet="1"] #honeySprite,.petChoice[data-pet="1"] i{background-image:var(--artmochi)}
+#actors[data-pet="2"] #honeySprite,.petChoice[data-pet="2"] i{background-image:var(--artcocoa)}
+#actors[data-reaction="oops"] :is(#chefSprite,#honeySprite){background-image:var(--artoops)}
 #lobby nav {gap:5px}
 #lobby nav button {padding:8px 10px;font-size:13px}
 #lobby .welcome {top:71.5%}
@@ -3186,6 +3189,14 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #gameContainer:has(#bay.feast) #unlockToast{top:8%}
 #bay.feast #petInfo{color:#ffda73}
 
+#islands{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#islands p{grid-column:span 2;margin:4px 0}
+#islands div{display:flex;flex-direction:column;align-items:center;justify-content:end;margin:0;padding:3px}
+#islands i{background:var(--portrait) center top / 300% 200% no-repeat;clip-path:inset(0 7% 0 0);aspect-ratio:1}
+#logbook p{font-size:12px;margin:6px 0}
+#logbook .petChoice{margin:0;width:auto}
+#petChoices i{max-width:78px;margin:auto}
+
 #gameContainer{grid-template-rows:14fr 37fr 8fr 29fr 12fr}
 #potZone{grid-row:2;background-size:100% 100%;background-position:center 60%;border-block:2px solid #a96028;padding:0;overflow:hidden}
 #potZone:before,#potZone:after{display:none}
@@ -3224,7 +3235,7 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #gameContainer #handLayout .hand-card.rarity-legendary{background:linear-gradient(#ffe4fe,#e3aeff)}
 @media(max-height:650px){#gameContainer{grid-template-rows:15fr 33fr 9fr 28fr 15fr}#actors{max-width:49dvh}#pet,#stock{font-size:10px}#potStatus{font-size:10px;padding:2px 8px}}
 
-#potZone.showing-results:not(.feast) #actors{filter:brightness(.44)}
+
 #gameContainer #potZone.showing-results #potStatus{display:none}
 #gameContainer #handLayout .hand-slot{background:radial-gradient(ellipse at 50% 30%,#fff2cb,#f7c477);border:2px solid #b96825;box-shadow:inset 0 0 0 2px #fff0b3,0 2px #491b10}
 #gameContainer #handLayout .hand-slot .slot-mark{font:900 24px Georgia;color:#b76526;text-shadow:0 2px #fff1bf}
@@ -3235,7 +3246,40 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #honeySprite[data-frame="1"]{clip-path:inset(0 7% 0 0)}
 #honeySprite[data-frame="4"]{clip-path:inset(0 3% 0 0)}
 
-:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-0d651c67da.webp");--arthoney:url("assets/honey-df58dffae6.webp")}
+/* Results occupy the spent hand. The kitchen stays visible while collecting. */
+#handZone{position:relative}
+#handZone:has(#dishBoard:not([hidden])) #handLayout{visibility:hidden}
+#handZone #dishBoard{top:clamp(22px,3dvh,29px);bottom:2px;overflow:auto;justify-content:safe center;pointer-events:auto;overscroll-behavior:contain}
+#handZone #dishBoard .dish-row{flex-shrink:0;min-height:42px}
+#handZone #dishBoard.crowded{grid-auto-rows:minmax(34px,1fr)}
+#handZone #dishBoard.crowded .dish-row{min-height:0}
+#gameContainer #newShowcase{align-items:end;background:linear-gradient(transparent 51%,#32120aba 52%);padding:0 5px 5px}
+#newShowcase .new-showcase-panel{max-height:46dvh;width:100%;padding:8px}
+#newShowcase .new-showcase-kicker{display:none}
+#newShowcase .new-showcase-title{font-size:18px}
+#newShowcase .new-showcase-sub{margin:2px 0 4px}
+#newShowcase .new-showcase-card{flex-shrink:0}
+#newShowcase .new-showcase-confirm{min-height:35px;margin-top:5px}
+#gameContainer #newShowcaseList .souvenir .plate{width:min(36vw,135px,16dvh)}
+#potZone.showing-results:not(.feast) #actors{filter:none}
+#petChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#logbook .petChoice{padding:3px;font:bold 13px sans-serif;background:#542819;color:#fff1ce;border:2px solid #8e5437}
+#logbook .petChoice[aria-pressed=true]{background:#954521;border-color:#ffd75a}
+.petChoice i{display:block;width:100%;aspect-ratio:1;background-image:var(--arthoney);background-size:300% 200%;background-position:50% 0;clip-path:inset(0 6% 0 0)}
+#actors[data-reaction="oops"] #chefSprite,#actors[data-reaction="oops"] #honeySprite{background-size:200% 200%;background-position:0 0;clip-path:none}
+#actors[data-reaction="oops"][data-pet="0"] #honeySprite{background-position:100% 0}
+#actors[data-reaction="oops"][data-pet="1"] #honeySprite{background-position:0 100%}
+#actors[data-reaction="oops"][data-pet="2"] #honeySprite{background-position:100% 100%}
+#actors[data-reaction="2"] #mood{color:#a4ebff}
+#actors[data-reaction="5"] #mood{color:#b4eb6d}
+#actors[data-reaction="6"] #mood{color:#cca1ff}
+@media(max-height:650px){
+ #newShowcase .new-showcase-panel{max-height:49dvh}
+ #gameContainer #newShowcase{background:linear-gradient(transparent 48%,#32120aba 49%)}
+ #handZone #dishBoard .dish-row{min-height:35px;padding-block:1px}
+}
+
+:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-0d651c67da.webp");--arthoney:url("assets/honey-df58dffae6.webp");--artmochi:url("assets/mochi-7e70719f51.webp");--artcocoa:url("assets/cocoa-a0801001fd.webp");--artoops:url("assets/oops-a4b69c9258.webp")}
 body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .icon-book{background-image:none!important}</style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="连击厨房 · 你会做出哪道离谱料理？">
@@ -3289,7 +3333,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
     <section id="lobby" aria-label="餐厅大厅">
   <h1><small>猫猫与贪吃仓鼠</small>连击厨房</h1>
   <div class="welcome">
-    <button id="enterKitchen">开锅喂蜂蜜</button>
+    <button id="enterKitchen">开锅喂仓鼠</button>
     <nav><button id="chefOpen">我的厨房</button><button id="browse">料理图鉴</button><button id="badges">成就</button><button id="options">设置</button></nav>
     <div id="summary"></div>
   </div>
@@ -3301,7 +3345,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <button id="stock" type="button"></button><div id="growth" role="button" tabindex="0" aria-label="查看升级条件"><span id="goal"></span><div><i id="meter"></i></div></div>
 </section>
 <dialog id="pantry" class="social"><h2>厨房备货</h2><p>任选一档，列出的食材抽取权重变成 3 倍。下次抽卡起持续生效，随时可换。首锅教学、新品尝鲜和传说概率保持原样。</p><div id="supply"></div><button onclick="this.closest('dialog').close()">返回厨房</button></dialog>
-<dialog id="logbook" class="social"><h2>蜂蜜的成长册</h2><p>猫猫负责做饭，蜂蜜负责吃光！每锅自动投喂一次，吃得越多，腮帮越鼓，解锁新称号。</p><div id="islands"></div><button onclick="this.closest('dialog').close()">回厨房</button></dialog>
+<dialog id="logbook" class="social"><h2 id="petTitle">仓鼠成长册</h2><div id="petChoices"></div><p>点击切换饭搭子，三只仓鼠共享成长进度与风味记录。</p><div id="islands"></div><button onclick="this.closest('dialog').close()">回厨房</button></dialog>
 <section class="pot-zone" id="potZone" aria-label="烹饪锅">
       <div id="actors" aria-hidden="true"><div id="chefSprite"></div><div id="honeySprite"></div><span id="mood"></span></div>
       <div class="pot-scene" id="potScene">
@@ -3325,7 +3369,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
         <div class="pot-status" id="potStatus">点击抽卡，准备第一锅</div>
       </div>
 
-      <div class="dish-board" id="dishBoard" hidden aria-live="polite"></div>
+
       <div class="steam-layer" id="steamLayer" aria-hidden="true"></div>
       <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
     </section>
@@ -3337,6 +3381,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
         <button id="roundShare" hidden>晒料理</button><span class="hand-count" id="handCount">0 / 5</span>
       </div>
       <div class="hand-layout" id="handLayout"></div>
+      <div class="dish-board" id="dishBoard" hidden aria-live="polite"></div>
     </section>
 
     <!-- 底部 -->
@@ -3457,6 +3502,6 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 </dialog>
 <button id="assetRetry" hidden>部分图片未加载 · 点击重试</button>
 <div id="storageNotice" hidden>进度暂时无法保存</div>
-  <script src="assets/game-833e14df19.js" onerror="document.getElementById('boot').hidden=false"></script>
+  <script src="assets/game-bc49bdd9bb.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
