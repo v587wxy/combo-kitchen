@@ -3135,6 +3135,9 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #actors[data-pet="1"] #honeySprite,.petChoice[data-pet="1"] i{background-image:var(--artmochi)}
 #actors[data-pet="2"] #honeySprite,.petChoice[data-pet="2"] i{background-image:var(--artcocoa)}
 #actors[data-reaction="oops"] :is(#chefSprite,#honeySprite){background-image:var(--artoops)}
+[data-growth="0"]{--rest:var(--artrank0);--move:var(--artact0)}
+[data-growth="1"]{--rest:var(--artrank1);--move:var(--artact1)}
+[data-growth="2"]{--rest:var(--artrank2);--move:var(--artact2)}
 #lobby nav {gap:5px}
 #lobby nav button {padding:8px 10px;font-size:13px}
 #lobby .welcome {top:71.5%}
@@ -3173,9 +3176,6 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 @media(max-width:350px),(max-height:620px){#lobby nav button{padding:6px;font-size:12px}.social button,.fileButton{font-size:13px;padding:8px}#lobby .welcome{gap:7px}#newShowcase .new-showcase-name{font-size:14px}}
 
 #newShowcaseList:has(.souvenir){display:block;text-align:center} #newShowcaseList:has(.souvenir) button.mini{width:auto;padding:7px 10px!important}
-#islands div{padding:7px 4px;margin:4px 0;border-radius:6px;background:#30191a;color:#ffe6ae;font-size:13px}
-#islands .current{outline:2px solid #f8af47}
-#islands .future{color:#bba39b}
 #pantry{max-height:94dvh;overflow:auto;text-align:center}
 #supply{display:grid;gap:5px;grid-template-columns:1fr 1fr;margin:8px 0}
 #supply button{margin:0;padding:6px 2px;min-width:0;line-height:1.25;background:#49271f;color:#fff0c4;border:1px solid #a66b45;box-shadow:none}
@@ -3191,11 +3191,58 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 
 #islands{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #islands p{grid-column:span 2;margin:4px 0}
-#islands div{display:flex;flex-direction:column;align-items:center;justify-content:end;margin:0;padding:3px}
-#islands i{background:var(--portrait) center top / 300% 200% no-repeat;clip-path:inset(0 7% 0 0);aspect-ratio:1}
 #logbook p{font-size:12px;margin:6px 0}
 #logbook .petChoice{margin:0;width:auto}
 #petChoices i{max-width:78px;margin:auto}
+/* The rank and its gesture use the same cell in two independent sprite sheets. */
+#actors #honeySprite[data-frame="stage"],#islands .stageCard i{
+ background-image:var(--rest);background-position:var(--cell);
+ background-size:300% 200%;background-repeat:no-repeat;clip-path:none
+}
+#actors #honeySprite[data-frame="stage"].acting,#islands .stageCard.acting i{
+ background-image:var(--move)
+}
+#logbook .stageCard{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ margin:0;padding:6px 2px;gap:2px;background:linear-gradient(#552c20,#34181a);border:1px solid #935837;
+ color:#ffedc1;box-shadow:none;border-radius:9px;font-size:13px;cursor:pointer;
+}
+#logbook .stageCard small{color:#ffc678;font:11px sans-serif}
+#logbook .stageCard span{color:#efd3ab;font:11px sans-serif}
+#logbook .stageCard.current{outline:1px solid #ffdb7e;border-color:#ffdb7e;background:#743822}
+#logbook .stageCard.acting{border-color:#ffe7a6}
+#logbook .stageCard i{width:min(100px,11dvh);aspect-ratio:1;display:block}
+#logbook .stageCard:focus-visible{outline:3px solid #8efbe8}
+#islands{gap:7px;margin-bottom:10px}
+#honeySprite.celebrate{animation:rankGlow 1.5s ease-out}
+@keyframes rankGlow{0%,45%{filter:drop-shadow(0 0 14px #ffeb52) brightness(1.35)}100%{filter:drop-shadow(0 3px 1px #30090d80)}}
+#honeySprite[data-frame="stage"].acting:after,.stageCard.acting i:after{
+ content:var(--emote);position:absolute;right:0;top:5%;font:900 17px/1 sans-serif;color:var(--spark,#fff6ac);
+ text-shadow:0 2px 2px #461817,0 0 5px #f0a735;animation:petSpark .72s ease-out both
+}
+.stageCard i{position:relative}
+[data-stage="0"]{--emote:"♪"}
+[data-stage="1"]{--emote:"叮！";--spark:#ffef8d}
+[data-stage="2"]{--emote:"✿";--spark:#caff83}
+[data-stage="3"]{--emote:"★"}
+[data-stage="4"]{--emote:"♥";--spark:#ff8eb1}
+[data-stage="5"]{--emote:"✦";--spark:#aefcff}
+@keyframes petSpark{from{translate:0 12px;opacity:0}35%{opacity:1}to{translate:0 -9px;opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #honeySprite.celebrate,#honeySprite.acting:after,.stageCard.acting i:after{animation:none}
+}
+
+#honeySprite[data-frame="stage"]{pointer-events:auto;cursor:pointer}
+#actors[data-growth] #honeySprite[data-frame="stage"]{z-index:1}
+#actors #mood{z-index:2}
+#potZone #potScene{pointer-events:none}
+
+#logbook{padding:0 12px 8px}
+#logbook .albumHead{position:sticky;top:0;background:#5e291c;z-index:2;padding:9px 0}
+#logbook .albumHead h2{font-size:18px;margin:0}
+#logbook .albumHead button{position:absolute;right:0;top:3px;width:38px;height:36px;margin:0;padding:0;font:bold 24px/1 sans-serif}
+#islands{margin-bottom:4px}
+#logbook .stageCard i{width:min(98px,10.2dvh)}
 
 #gameContainer{grid-template-rows:14fr 37fr 8fr 29fr 12fr}
 #potZone{grid-row:2;background-size:100% 100%;background-position:center 60%;border-block:2px solid #a96028;padding:0;overflow:hidden}
@@ -3279,7 +3326,7 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
  #handZone #dishBoard .dish-row{min-height:35px;padding-block:1px}
 }
 
-:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-0d651c67da.webp");--arthoney:url("assets/honey-df58dffae6.webp");--artmochi:url("assets/mochi-7e70719f51.webp");--artcocoa:url("assets/cocoa-a0801001fd.webp");--artoops:url("assets/oops-a4b69c9258.webp")}
+:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-0d651c67da.webp");--arthoney:url("assets/honey-df58dffae6.webp");--artmochi:url("assets/mochi-7e70719f51.webp");--artcocoa:url("assets/cocoa-a0801001fd.webp");--artoops:url("assets/oops-a4b69c9258.webp");--artrank0:url("assets/rank0-986a823407.webp");--artact0:url("assets/act0-f86c8891bb.webp");--artrank1:url("assets/rank1-45bb76a16d.webp");--artact1:url("assets/act1-3f3eadf765.webp");--artrank2:url("assets/rank2-98260afabe.webp");--artact2:url("assets/act2-fa454fd272.webp")}
 body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .icon-book{background-image:none!important}</style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="连击厨房 · 你会做出哪道离谱料理？">
@@ -3345,7 +3392,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <button id="stock" type="button"></button><div id="growth" role="button" tabindex="0" aria-label="查看升级条件"><span id="goal"></span><div><i id="meter"></i></div></div>
 </section>
 <dialog id="pantry" class="social"><h2>厨房备货</h2><p>任选一档，列出的食材抽取权重变成 3 倍。下次抽卡起持续生效，随时可换。首锅教学、新品尝鲜和传说概率保持原样。</p><div id="supply"></div><button onclick="this.closest('dialog').close()">返回厨房</button></dialog>
-<dialog id="logbook" class="social"><h2 id="petTitle">仓鼠成长册</h2><div id="petChoices"></div><p>点击切换饭搭子，三只仓鼠共享成长进度与风味记录。</p><div id="islands"></div><button onclick="this.closest('dialog').close()">回厨房</button></dialog>
+<dialog id="logbook" class="social"><div class="albumHead"><h2 id="petTitle">仓鼠成长册</h2><button aria-label="回厨房" onclick="this.closest('dialog').close()">×</button></div><div id="petChoices"></div><p>共享成长进度 · 点击任一阶段预览动作</p><div id="islands"></div></dialog>
 <section class="pot-zone" id="potZone" aria-label="烹饪锅">
       <div id="actors" aria-hidden="true"><div id="chefSprite"></div><div id="honeySprite"></div><span id="mood"></span></div>
       <div class="pot-scene" id="potScene">
@@ -3502,6 +3549,6 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 </dialog>
 <button id="assetRetry" hidden>部分图片未加载 · 点击重试</button>
 <div id="storageNotice" hidden>进度暂时无法保存</div>
-  <script src="assets/game-bc49bdd9bb.js" onerror="document.getElementById('boot').hidden=false"></script>
+  <script src="assets/game-f978a88a0f.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
