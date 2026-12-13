@@ -3135,8 +3135,8 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 #actors[data-pet="2"] #honeySprite,.petChoice[data-pet="2"] i{background-image:var(--artcocoa)}
 #actors[data-reaction="oops"] :is(#chefSprite,#honeySprite){background-image:var(--artoops)}
 [data-growth="0"]{--rest:var(--artrank0);--move:var(--artact0)}
-[data-growth="1"]{--rest:var(--artrank1);--move:var(--artact1)}
-[data-growth="2"]{--rest:var(--artrank2);--move:var(--artact2)}
+[data-growth="1"]{--rest:var(--artrank1);--move:var(--rest)}
+[data-growth="2"]{--rest:var(--artrank2);--move:var(--rest)}
 #lobby nav {gap:5px}
 #lobby nav button {padding:8px 10px;font-size:13px}
 #lobby .welcome {top:71.5%}
@@ -3410,8 +3410,31 @@ body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
 .feastFx i{position:absolute;font:bold 21px sans-serif;text-shadow:0 1px 2px #7b2c16,0 0 8px currentColor}
 #actors[data-feeling=golden] #honeySprite{filter:drop-shadow(0 0 8px #ffd149)}
 #actors[data-feeling=epicure] #honeySprite{filter:drop-shadow(0 0 8px #f8a4ff)}
+#logbook #tryMood{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:7px auto}
+#logbook #tryMood button{width:auto;padding:6px;margin:0;background:#431c16;color:#ffe0b0;border:1px solid #a45e3e;border-radius:7px;box-shadow:none;font:bold 12px sans-serif}
+#logbook #tryMood button[aria-pressed=true]{background:#ffd579;color:#522414}
+#petChoices .petChoice i{background-size:300% 200%;background-position:0 0;clip-path:none}
+#petChoices [data-pet="0"] i{background-image:var(--artrank0)}
+#petChoices [data-pet="1"] i{background-image:var(--artrank1)}
+#petChoices [data-pet="2"] i{background-image:var(--artrank2)}
+#actors #honeySprite.reactionFrame,#islands .stageCard i.reactionFrame{
+ background-image:var(--frames)!important;background-size:400% var(--sheetHeight)!important;
+ background-position:var(--step) var(--strip)!important;clip-path:none!important;
+ image-rendering:pixelated;translate:none
+}
+#logbook [data-growth]:not([data-growth="0"]) .stageCard i,
+#actors:not([data-pet="0"]) #honeySprite[data-frame="stage"],#petChoices [data-pet]:not([data-pet="0"]) i{image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){
+ #actors:not([data-pet="0"]) #honeySprite.motionReady:not(.evolved)[data-frame="stage"].acting{
+  background-image:var(--frames);background-size:400% 600%;background-position:0 100%;
+  animation:stageIdle .86s steps(4) infinite
+ }
+}
+@keyframes stageIdle{to{background-position:133.33333% 100%}}
 
-:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-b83eb554e8.webp");--arthoney:url("assets/honey-99a21ea9ac.webp");--artmochi:url("assets/mochi-2b678deb31.webp");--artcocoa:url("assets/cocoa-19b1bd83f3.webp");--artoops:url("assets/oops-17b48dfddb.webp");--artrank0:url("assets/rank0-20c4a16813.webp");--artact0:url("assets/act0-04cc327262.webp");--artrank1:url("assets/rank1-ecc35d49b4.webp");--artact1:url("assets/act1-f750abce6b.webp");--artrank2:url("assets/rank2-c8f88bc52c.webp");--artact2:url("assets/act2-b93247a4bf.webp");--artbook:url("assets/book-3b25fcebf2.webp");--artevo01:url("assets/honey-meat-f57e63b9b1.webp");--artevo02:url("assets/honey-sea-6a1243ff89.webp");--artevo03:url("assets/honey-sweet-bd72f3bf49.webp");--artevo04:url("assets/honey-chili-296845a447.webp");--artevo05:url("assets/honey-garden-e263b731c3.webp");--artevo06:url("assets/honey-magic-14904277a1.webp");--artevo07:url("assets/honey-dark-af8dd9ace0.webp");--artevo11:url("assets/mochi-meat-161ec747f8.webp");--artevo12:url("assets/mochi-sea-410731f108.webp");--artevo13:url("assets/mochi-sweet-f11bcbf4aa.webp");--artevo14:url("assets/mochi-chili-bc91f951d4.webp");--artevo15:url("assets/mochi-garden-74cdeeb19e.webp");--artevo16:url("assets/mochi-magic-080ecc0364.webp");--artevo17:url("assets/mochi-dark-6ffd683f56.webp");--artevo21:url("assets/cocoa-meat-4a5a9ada37.webp");--artevo22:url("assets/cocoa-sea-2e75612e1a.webp");--artevo23:url("assets/cocoa-sweet-8b963f8d77.webp");--artevo24:url("assets/cocoa-chili-e34e2aa0ce.webp");--artevo25:url("assets/cocoa-garden-b402d416e3.webp");--artevo26:url("assets/cocoa-magic-a883a78db7.webp");--artevo27:url("assets/cocoa-dark-36eeb01b36.webp")}
+.reactionFrame[data-strip="0"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%);mask-image:linear-gradient(90deg,transparent,#000 8%)}
+
+:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp");--artstage:url("assets/stage-16e333f9a4.webp");--artchef:url("assets/chef-b83eb554e8.webp");--arthoney:url("assets/honey-99a21ea9ac.webp");--artmochi:url("assets/mochi-2b678deb31.webp");--artcocoa:url("assets/cocoa-19b1bd83f3.webp");--artoops:url("assets/oops-17b48dfddb.webp");--artrank0:url("assets/rank0-20c4a16813.webp");--artact0:url("assets/act0-04cc327262.webp");--artrank1:url("assets/rank1-ac304c9816.webp");--artrank2:url("assets/rank2-bd76f013cc.webp");--artrx00:url("assets/rx00-e05bc82d8b.webp");--artrx01:url("assets/rx01-1ca80d0d9e.webp");--artrx02:url("assets/rx02-c206cd0528.webp");--artrx03:url("assets/rx03-a04d114f56.webp");--artrx04:url("assets/rx04-60b5185df0.webp");--artrx05:url("assets/rx05-1cec87c893.webp");--artrx10:url("assets/rx10-321a7e549c.webp");--artrx11:url("assets/rx11-9b1947dbed.webp");--artrx12:url("assets/rx12-23d372225c.webp");--artrx13:url("assets/rx13-b7d23b125b.webp");--artrx14:url("assets/rx14-ca33a00bd4.webp");--artrx15:url("assets/rx15-0cf6ad3a3d.webp");--artrx20:url("assets/rx20-025ba50319.webp");--artrx21:url("assets/rx21-4da1abb43d.webp");--artrx22:url("assets/rx22-76bbbdd15b.webp");--artrx23:url("assets/rx23-1a00d6780b.webp");--artrx24:url("assets/rx24-063e8e6622.webp");--artrx25:url("assets/rx25-b57f0f4a7b.webp");--artbook:url("assets/book-3b25fcebf2.webp");--artevo01:url("assets/honey-meat-f57e63b9b1.webp");--artevo02:url("assets/honey-sea-6a1243ff89.webp");--artevo03:url("assets/honey-sweet-bd72f3bf49.webp");--artevo04:url("assets/honey-chili-296845a447.webp");--artevo05:url("assets/honey-garden-e263b731c3.webp");--artevo06:url("assets/honey-magic-14904277a1.webp");--artevo07:url("assets/honey-dark-af8dd9ace0.webp");--artevo11:url("assets/mochi-meat-161ec747f8.webp");--artevo12:url("assets/mochi-sea-410731f108.webp");--artevo13:url("assets/mochi-sweet-f11bcbf4aa.webp");--artevo14:url("assets/mochi-chili-bc91f951d4.webp");--artevo15:url("assets/mochi-garden-74cdeeb19e.webp");--artevo16:url("assets/mochi-magic-080ecc0364.webp");--artevo17:url("assets/mochi-dark-6ffd683f56.webp");--artevo21:url("assets/cocoa-meat-4a5a9ada37.webp");--artevo22:url("assets/cocoa-sea-2e75612e1a.webp");--artevo23:url("assets/cocoa-sweet-8b963f8d77.webp");--artevo24:url("assets/cocoa-chili-e34e2aa0ce.webp");--artevo25:url("assets/cocoa-garden-b402d416e3.webp");--artevo26:url("assets/cocoa-magic-a883a78db7.webp");--artevo27:url("assets/cocoa-dark-36eeb01b36.webp")}
 body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .icon-book{background-image:none!important}</style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="连击厨房 · 你会做出哪道离谱料理？">
@@ -3478,7 +3501,7 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <button id="stock" type="button"></button><div id="growth" role="button" tabindex="0" aria-label="查看升级条件"><span id="goal"></span><div><i id="meter"></i></div></div>
 </section>
 <dialog id="pantry" class="social"><h2>厨房备货</h2><p>任选一档，列出的食材抽取权重变成 3 倍。下次抽卡起持续生效，随时可换。首锅教学、新品尝鲜和传说概率保持原样。</p><div id="supply"></div><button onclick="this.closest('dialog').close()">返回厨房</button></dialog>
-<dialog id="logbook" class="social"><div class="albumHead"><h2 id="petTitle">仓鼠成长册</h2><button aria-label="回厨房" onclick="this.closest('dialog').close()">×</button></div><div id="petChoices"></div><div id="evolution"></div><p>成长足迹 · 点击预览动作</p><div id="islands"></div></dialog>
+<dialog id="logbook" class="social"><div class="albumHead"><h2 id="petTitle">仓鼠成长册</h2><button aria-label="回厨房" onclick="this.closest('dialog').close()">×</button></div><div id="petChoices"></div><div id="evolution"></div><p>成长足迹 · 选动作看全组，点阶段单独回放</p><div id="tryMood" aria-label="预览动作"></div><div id="islands"></div></dialog>
 <section class="pot-zone" id="potZone" aria-label="烹饪锅">
       <div id="feedBar"><div id="speech" aria-live="polite"><span id="wishLabel"></span><small id="wishTurns"></small></div><div id="mealMode"><button id="modeOpen">手动 ▾</button><small id="appetite" hidden></small></div></div><div id="actors" aria-hidden="true"><div id="chefSprite"></div><div id="honeySprite"></div><span id="mood"></span><span id="happiness"></span></div>
       <div class="pot-scene" id="potScene">
@@ -3652,6 +3675,6 @@ body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .ico
 <button data-dismiss>收下礼物</button><small id="prizeNext"></small>
 </dialog>
 
-  <script src="assets/game-c58f975775.js" onerror="document.getElementById('boot').hidden=false"></script>
+  <script src="assets/game-c3a69f022d.js" onerror="document.getElementById('boot').hidden=false"></script>
 </body>
 </html>
