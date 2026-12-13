@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#08090d" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="暗黑料理 · 连击厨房：分两步抽取食材与出锅，自动解锁、图鉴收集并持续成长的竖屏增量游戏。" />
+  <title>连击厨房 · 你会做出哪道离谱料理？</title>
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090a0e'/%3E%3Crect x='6' y='13' width='20' height='10' fill='%23ff923f'/%3E%3Crect x='4' y='10' width='24' height='4' fill='%23ffd84d'/%3E%3Crect x='12' y='4' width='2' height='5' fill='%23ffe9be'/%3E%3Crect x='18' y='3' width='2' height='6' fill='%23ffe9be'/%3E%3C/svg%3E"
+  />
+  <style>
+    /* =========================================================
+       基础变量 / 像素字体接口
+       ========================================================= */
+    :root {
+      --font-pixel: "Courier New", "Lucida Console", "MS Gothic", "Microsoft YaHei", monospace;
+
+      --bg: #07080c;
+      --ink: #f8efd9;
+      --muted: #898696;
+      --line: #2c2e3c;
+      --line-bright: #4c4e62;
+      --cream: #ffe9be;
+      --orange: #ff923f;
+      --yellow: #ffd84d;
+      --green: #74eda1;
+      --red: #ff5c69;
+      --gold: #ffd447;
+      --purple: #b58cff;
+      --shadow: #030305;
+
+      --side-pad: 12px;
+      --hand-gap: clamp(5px, 1.25dvh, 9px);
+
+      /* CSS 动画时长由顶部 CONFIG 同步；快进时统一缩放 */
+      --pop-dur: 150ms;
+      --pop-scale: 1.1;
+      --pop-lift: 16px;
+      --pop-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --fly-dur: 200ms;
+      --fly-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --lid-dur: 150ms;
+      --lid-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      --shake-dur: 150ms;
+      --particle-dur: 200ms;
+      --steam-dur: 500ms;
+      --dish-in-dur: 220ms;
+      --flash-dur: 180ms;
+      --pot-icon-dur: 180ms;
+      --badge-pulse-dur: 600ms;
+      --hand-clear-dur: 120ms;
+      --fire-blink-dur: 680ms;
+      --pot-fire-dur: 700ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 124, 44, 0.08), transparent 40%),
+        var(--bg);
+      font-family: var(--font-pixel);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: none;
+      text-rendering: geometricPrecision;
+      overscroll-behavior: none;
+    }
+
+    button {
+      appearance: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      color: inherit;
+      background: none;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--yellow);
+      outline-offset: 3px;
+    }
+
+    ::selection {
+      color: #1b0c02;
+      background: var(--yellow);
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    /* =========================================================
+       竖屏主容器 / 桌面 9:16 画框
+       ========================================================= */
+    .game-container {
+      position: relative;
+      display: grid;
+      grid-template-rows: 15fr 37fr 35fr 13fr;
+      width: 100vw;
+      width: 100dvw;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100svh;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 9%, rgba(255, 144, 55, 0.14), transparent 40%),
+        radial-gradient(ellipse at 100% 89%, rgba(255, 66, 95, 0.06), transparent 35%),
+        linear-gradient(180deg, #08090d 0%, #0c0e14 60%, #07080b 100%);
+      background-size: 32px 32px, 32px 32px, auto, auto, auto;
+      isolation: isolate;
+    }
+
+    .game-container::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 900;
+      pointer-events: none;
+      opacity: 0.16;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(0, 0, 0, 0.25) 3px,
+        rgba(0, 0, 0, 0.25) 4px
+      );
+      mix-blend-mode: multiply;
+    }
+
+    .game-container.is-shaking {
+      animation: screen-shake var(--shake-dur) steps(1, end) 1;
+    }
+
+    .game-container.is-hitstop *,
+    .game-container.is-hitstop *::before,
+    .game-container.is-hitstop *::after {
+      animation-play-state: paused !important;
+    }
+
+    /* 顿挫期间只保留揭晓内容、粒子和闪光继续播放 */
+    .game-container.is-hitstop .dish-row,
+    .game-container.is-hitstop .dish-row *,
+    .game-container.is-hitstop .combo-particle,
+    .game-container.is-hitstop .steam-particle,
+    .game-container.is-hitstop .screen-flash {
+      animation-play-state: running !important;
+    }
+
+    /* =========================================================
+       顶部 HUD
+       ========================================================= */
+    .top-zone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 2px 52px 3px;
+      border-bottom: 1px solid transparent;
+      border-image: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 216, 77, 0.5) 20%,
+          rgba(255, 146, 63, 0.36) 80%,
+          transparent
+        ) 1;
+    }
+
+    .score-label {
+      color: #726f80;
+      font-size: clamp(7px, 1.25dvh, 9px);
+      letter-spacing: 0.23em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .total-line {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .total-score {
+      color: var(--cream);
+      font-size: clamp(31px, 7.2dvh, 58px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.035em;
+      line-height: 0.9;
+      text-shadow:
+        2px 2px 0 #6b300b,
+        4px 4px 0 #1d0f07,
+        0 0 24px rgba(255, 143, 57, 0.2);
+      transition:
+        color 150ms ease-out,
+        text-shadow 150ms ease-out,
+        filter 90ms linear;
+    }
+
+    .total-score.is-gold {
+      color: var(--gold);
+      text-shadow:
+        2px 2px 0 #a76100,
+        4px 4px 0 #4d2a00,
+        0 0 24px rgba(255, 196, 43, 0.58),
+        0 0 48px rgba(255, 116, 0, 0.28);
+    }
+
+    .score-fire {
+      position: absolute;
+      left: calc(100% + clamp(5px, 0.9dvh, 9px));
+      top: 50%;
+      font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+      font-size: clamp(18px, 3.8dvh, 28px);
+      line-height: 1;
+      pointer-events: none;
+      transform: translateY(-50%);
+      animation: fire-blink var(--fire-blink-dur) steps(2, end) infinite;
+      filter: drop-shadow(0 0 7px rgba(255, 157, 32, 0.65));
+      transform-origin: center bottom;
+    }
+
+    .round-line {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 2px;
+      color: #7d7a8c;
+      font-size: clamp(8px, 1.25dvh, 10px);
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .round-score {
+      color: var(--green);
+      font-size: clamp(12px, 2.05dvh, 16px);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-shadow: 1px 1px 0 #03200d;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 3px;
+      color: #706d7e;
+      font-size: clamp(7px, 1.18dvh, 9px);
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .stats-row b {
+      color: #c9c3d3;
+      font-weight: 700;
+    }
+
+    .stat-sep {
+      width: 2px;
+      height: 7px;
+      background: #3e3c4b;
+    }
+
+    .sound-toggle {
+      position: absolute;
+      top: 4px;
+      right: 7px;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #3e3f50;
+      border-radius: 50%;
+      background: rgba(15, 16, 23, 0.88);
+      color: var(--cream);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.48);
+      font-size: 17px;
+      line-height: 1;
+      transition: transform 80ms ease, filter 80ms ease;
+    }
+
+    .sound-toggle:active {
+      transform: scale(0.92);
+      filter: brightness(0.72);
+    }
+
+    .sound-toggle.is-muted {
+      color: #646174;
+      background: rgba(13, 14, 20, 0.7);
+    }
+
+    /* =========================================================
+       中部：像素锅
+       ========================================================= */
+    .pot-zone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      overflow: hidden;
+      padding: 2px 8px 0;
+      background:
+        radial-gradient(ellipse at 50% 72%, rgba(255, 131, 44, 0.12), transparent 52%);
+    }
+
+    .pot-zone::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      width: 76%;
+      aspect-ratio: 2.1 / 1;
+      border: 1px dashed rgba(141, 135, 158, 0.14);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .pot-zone::after {
+      content: "◇";
+      position: absolute;
+      right: 9px;
+      bottom: 3px;
+      color: rgba(255, 255, 255, 0.055);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .pot-scene {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      transition:
+        opacity 220ms ease,
+        transform 220ms ease,
+        filter 220ms ease;
+    }
+
+    .pot-zone.showing-results .pot-scene {
+      opacity: 0.1;
+      transform: scale(0.9);
+      filter: blur(1px);
+    }
+
+    .pot-assembly {
+      position: relative;
+      width: min(82%, 292px);
+      aspect-ratio: 1.55 / 1;
+      margin-top: 2%;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+      transition: filter 180ms ease, transform 180ms ease;
+    }
+
+    .pot-scene.is-hot .pot-assembly {
+      filter:
+        drop-shadow(0 0 12px rgba(255, 169, 74, 0.42))
+        drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45))
+        brightness(1.08);
+    }
+
+    .pot-lid {
+      position: absolute;
+      z-index: 7;
+      top: 20%;
+      left: 7%;
+      right: 7%;
+      height: 28%;
+      border: 3px solid #83859b;
+      border-bottom-color: #4a4c5f;
+      border-radius: 7px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 34%),
+        linear-gradient(180deg, #3d3f51 0%, #1b1d27 100%);
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.04),
+        0 4px 0 rgba(0, 0, 0, 0.45);
+      transform-origin: 50% 100%;
+      transition: transform var(--lid-dur) var(--lid-ease);
+      will-change: transform;
+    }
+
+    .pot-scene:not(.is-lid-closed) .pot-lid {
+      transform: translateY(-82%) rotate(-3deg);
+    }
+
+    .lid-knob {
+      position: absolute;
+      left: 50%;
+      top: -8px;
+      width: 34px;
+      height: 12px;
+      border: 3px solid #888a9e;
+      border-bottom: 0;
+      border-radius: 5px 5px 0 0;
+      background: #2c2e3d;
+      transform: translateX(-50%);
+    }
+
+    .pot-rim {
+      position: absolute;
+      z-index: 5;
+      top: 21%;
+      left: 4%;
+      right: 4%;
+      height: 8px;
+      border: 2px solid #484a5c;
+      background: linear-gradient(180deg, #7a7c91, #4a4c60);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.42);
+    }
+
+    .pot-mouth {
+      position: absolute;
+      z-index: 4;
+      top: 24%;
+      left: 7%;
+      right: 7%;
+      height: 30%;
+      overflow: hidden;
+      border: 3px solid #5b5d71;
+      border-radius: 7px;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(255, 138, 47, 0.12), transparent 65%),
+        #090a0f;
+      box-shadow: inset 0 4px 11px rgba(0, 0, 0, 0.82);
+    }
+
+    .ingredient-tray {
+      position: absolute;
+      inset: 3px 5px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(0, 1fr);
+      gap: 2px 4px;
+      place-items: center;
+      transition: opacity var(--lid-dur) linear;
+    }
+
+    .pot-scene.is-lid-closed .ingredient-tray {
+      opacity: 0;
+    }
+
+    .pot-icon {
+      width: clamp(16px, 3.1dvh, 24px);
+      height: clamp(16px, 3.1dvh, 24px);
+      filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+    }
+
+    .pot-icon.is-new {
+      animation: pot-icon-pop var(--pot-icon-dur) ease-out both;
+    }
+
+    .pot-body {
+      position: absolute;
+      z-index: 2;
+      top: 39%;
+      left: 4%;
+      right: 4%;
+      bottom: 10%;
+      border: 4px solid #5c5e72;
+      border-top: 0;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(255, 255, 255, 0.035) 18px 20px),
+        linear-gradient(180deg, #2b2d3a 0%, #171821 72%, #101118 100%);
+      clip-path: polygon(2% 0, 98% 0, 91% 100%, 9% 100%);
+      border-radius: 0 0 12px 12px;
+      box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .pot-body::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 16%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.045);
+    }
+
+    .pot-handle {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      width: 10%;
+      height: 15%;
+      border: 4px solid #56586b;
+      background: #181a23;
+    }
+
+    .pot-handle.left {
+      left: -2%;
+      border-right: 0;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .pot-handle.right {
+      right: -2%;
+      border-left: 0;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .pot-fire {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 46%;
+      height: 12%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .flame {
+      position: absolute;
+      bottom: 0;
+      width: 10px;
+      height: 18px;
+      background: linear-gradient(180deg, #ffd84d 0%, #ff923f 55%, rgba(255, 86, 45, 0) 100%);
+      clip-path: polygon(50% 0, 100% 55%, 73% 100%, 27% 100%, 0 55%);
+      animation: flame-flicker var(--pot-fire-dur) steps(3, end) infinite;
+      opacity: 0.85;
+    }
+
+    .flame.f1 {
+      left: 20%;
+      animation-delay: -0.2s;
+    }
+
+    .flame.f2 {
+      left: 44%;
+      height: 24px;
+      animation-delay: -0.45s;
+    }
+
+    .flame.f3 {
+      left: 68%;
+      height: 20px;
+      animation-delay: -0.1s;
+    }
+
+    .pot-status {
+      position: relative;
+      z-index: 6;
+      min-height: 12px;
+      margin-top: 4px;
+      color: #6e6b7d;
+      font-size: clamp(7px, 1.3dvh, 9px);
+      letter-spacing: 0.1em;
+      line-height: 1.2;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       菜肴揭晓列表
+       ========================================================= */
+    .dish-board {
+      position: absolute;
+      inset: 2px 8px;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding: 3px 0;
+      pointer-events: none;
+    }
+
+    .dish-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: clamp(5px, 1.2dvh, 9px);
+      min-height: clamp(44px, 6.7dvh, 58px);
+      padding: 4px clamp(6px, 1.4dvh, 9px);
+      border: 1px solid color-mix(in srgb, var(--dish-accent, #ffe9be) 48%, #30313f);
+      border-left: 3px solid var(--dish-accent, #ffe9be);
+      border-radius: 10px;
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--dish-accent, #ffe9be) 9%, transparent), transparent 36%),
+        rgba(15, 16, 23, 0.94);
+      box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(7px) scale(0.97);
+    }
+
+    .dish-row.is-revealed {
+      animation: dish-in var(--dish-in-dur) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .dish-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: clamp(34px, 6.2dvh, 46px);
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border: 2px solid var(--dish-accent, #ffe9be);
+      border-radius: 9px;
+      background:
+        radial-gradient(circle at 50% 65%, color-mix(in srgb, var(--dish-accent, #ffe9be) 26%, transparent), transparent 68%),
+        #0d0e14;
+      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .dish-art::before {
+      content: "";
+      position: absolute;
+      left: 14%;
+      right: 14%;
+      bottom: 5%;
+      height: 17%;
+      border-radius: 50%;
+      background: rgba(255, 239, 205, 0.28);
+    }
+
+    .dish-preview {
+      position: relative;
+      z-index: 1;
+      width: 68%;
+      height: 68%;
+      filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+    }
+
+    .dish-art.is-dark {
+      --dish-accent: var(--purple);
+      background:
+        radial-gradient(circle at 50% 58%, rgba(150, 92, 255, 0.32), transparent 66%),
+        #0a0910;
+    }
+
+    .dish-body {
+      min-width: 0;
+    }
+
+    .dish-title {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .dish-name {
+      overflow: hidden;
+      color: var(--cream);
+      font-size: clamp(11px, 1.95dvh, 15px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-overflow: ellipsis;
+    }
+
+    .dish-mult {
+      flex: 0 0 auto;
+      color: var(--orange);
+      font-size: clamp(9px, 1.55dvh, 12px);
+      font-weight: 900;
+    }
+
+    .new-badge {
+      flex: 0 0 auto;
+      padding: 1px 4px;
+      border: 1px solid var(--yellow);
+      background: #39300f;
+      color: var(--yellow);
+      font-size: clamp(6px, 1.05dvh, 8px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+      box-shadow: 1px 1px 0 #000;
+      animation: new-badge-pulse var(--badge-pulse-dur) steps(2, end) 2;
+    }
+
+    .dish-used {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-top: 2px;
+      min-height: 15px;
+    }
+
+    .used-icon {
+      width: clamp(13px, 2.25dvh, 18px);
+      aspect-ratio: 1 / 1;
+      filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45));
+    }
+
+    .dish-gain {
+      color: var(--green);
+      font-size: clamp(11px, 1.9dvh, 15px);
+      font-weight: 900;
+      text-shadow: 1px 1px 0 #03200d;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       手牌区
+       ========================================================= */
+    .hand-zone {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 3px var(--side-pad) 4px;
+    }
+
+    .hand-head {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: clamp(16px, 2.45dvh, 20px);
+      color: #797688;
+      font-size: clamp(7px, 1.25dvh, 9px);
+      letter-spacing: 0.1em;
+      line-height: 1;
+    }
+
+    .hand-head .label {
+      color: #b1adbd;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+    }
+
+    .hand-head .label em {
+      margin-left: 4px;
+      color: #5e5b6b;
+      font-size: 0.84em;
+      font-style: normal;
+      letter-spacing: 0.04em;
+    }
+
+    .hand-head .hand-count {
+      color: #777386;
+      white-space: nowrap;
+    }
+
+    .hand-layout {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--hand-gap);
+      min-height: 0;
+      padding: 2px 0;
+      transition: opacity var(--hand-clear-dur) ease-out;
+    }
+
+    .hand-line {
+      display: flex;
+      flex: 1 1 0;
+      align-items: stretch;
+      justify-content: center;
+      gap: var(--hand-gap);
+      min-height: 0;
+    }
+
+    .hand-card,
+    .hand-slot {
+      width: calc((100% - (var(--hand-gap) * (var(--hand-cols, 3) - 1))) / var(--hand-cols, 3));
+      max-width: 132px;
+      height: 100%;
+      min-height: 44px;
+      flex: 0 0 auto;
+    }
+
+    .hand-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 4px;
+      overflow: hidden;
+      border: 2px solid #393b4c;
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 34%),
+        linear-gradient(180deg, #1c1e29 0%, #101119 100%);
+      box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.52);
+      color: var(--ink);
+      image-rendering: pixelated;
+      transition:
+        transform var(--pop-dur) var(--pop-ease),
+        opacity var(--hand-clear-dur) linear,
+        filter var(--hand-clear-dur) linear;
+      will-change: transform, opacity;
+    }
+
+    .hand-card.is-lifting {
+      z-index: 8;
+      transform: translateY(calc(var(--pop-lift) * -1)) scale(var(--pop-scale));
+    }
+
+    .hand-card.is-spent {
+      opacity: 0.3;
+      filter: grayscale(0.3) brightness(0.86);
+    }
+
+    .hand-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px dashed #30313e;
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, transparent 0 48%, rgba(255, 255, 255, 0.022) 48% 52%, transparent 52%),
+        rgba(14, 15, 22, 0.62);
+      color: #444252;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .slot-mark {
+      font-size: clamp(15px, 2.8dvh, 24px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .slot-caption {
+      font-size: clamp(6px, 0.95dvh, 8px);
+      letter-spacing: 0.1em;
+    }
+
+    /* =========================================================
+       卡牌：食材像素图标
+       ========================================================= */
+    .food-card {
+      min-width: 44px;
+      min-height: 44px;
+      color: var(--ink);
+      image-rendering: pixelated;
+    }
+
+    .card--protein {
+      --tone: #ff9e45;
+      --tone-deep: #a7490d;
+      --tone-soft: rgba(255, 158, 69, 0.2);
+    }
+
+    .card--carb {
+      --tone: #ffd84d;
+      --tone-deep: #9c7300;
+      --tone-soft: rgba(255, 216, 77, 0.18);
+    }
+
+    .card--veg {
+      --tone: #74eda1;
+      --tone-deep: #157a3e;
+      --tone-soft: rgba(116, 237, 161, 0.18);
+    }
+
+    .card--sauce {
+      --tone: #ff6571;
+      --tone-deep: #98192a;
+      --tone-soft: rgba(255, 101, 113, 0.19);
+    }
+
+    .card-art {
+      position: relative;
+      display: grid;
+      flex: 1 1 auto;
+      place-items: center;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      border: 2px solid var(--tone-deep);
+      border-radius: 7px;
+      background:
+        radial-gradient(circle at 50% 42%, var(--tone-soft), transparent 64%),
+        linear-gradient(180deg, #171923 0%, #0c0d13 100%);
+      image-rendering: pixelated;
+    }
+
+    .card-art::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      background-image:
+        linear-gradient(90deg, transparent 0 7px, rgba(255, 255, 255, 0.07) 7px 8px),
+        linear-gradient(0deg, transparent 0 7px, rgba(255, 255, 255, 0.045) 7px 8px);
+      background-size: 8px 8px;
+      pointer-events: none;
+    }
+
+    .card-art::after {
+      content: "";
+      position: absolute;
+      right: 5px;
+      bottom: 5px;
+      width: 6px;
+      height: 6px;
+      background: var(--tone-deep);
+      box-shadow: -6px 0 0 var(--tone-deep);
+      opacity: 0.4;
+    }
+
+    .card-icon {
+      position: relative;
+      z-index: 1;
+      height: 84%;
+      max-height: 88px;
+      width: auto;
+      max-width: 92%;
+      aspect-ratio: 1 / 1;
+      filter:
+        drop-shadow(0 3px 0 rgba(0, 0, 0, 0.42))
+        drop-shadow(0 0 7px var(--tone-soft));
+      transform: translateY(-1px);
+    }
+
+    .card-name {
+      display: block;
+      overflow: hidden;
+      padding-top: 3px;
+      color: var(--ink);
+      font-size: clamp(12px, 2.25dvh, 16px);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      line-height: 1.12;
+      text-align: center;
+      text-overflow: ellipsis;
+      text-shadow: 1px 1px 0 #030306;
+      white-space: nowrap;
+    }
+
+    .card-category {
+      display: block;
+      overflow: hidden;
+      padding-top: 1px;
+      color: var(--tone);
+      font-size: clamp(7px, 1.2dvh, 9px);
+      line-height: 1.1;
+      text-align: center;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .food-icon {
+      display: block;
+      background-repeat: no-repeat;
+      background-size: 800% 800%;
+      background-position: var(--sprite-x, 0%) var(--sprite-y, 0%);
+      image-rendering: pixelated;
+    }
+
+
+    .action-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 0;
+      padding: 4px var(--side-pad) 6px;
+    }
+
+    .primary-btn {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      min-width: 0;
+      min-height: 56px;
+      height: clamp(56px, 8.4dvh, 66px);
+      padding: 4px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      color: #1b0e04;
+      background: linear-gradient(180deg, #ffc04e 0%, #ff842e 100%);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.38),
+        0 4px 0 #7c350a,
+        0 8px 20px rgba(255, 112, 28, 0.2);
+      transition:
+        transform 80ms ease,
+        filter 80ms ease,
+        box-shadow 80ms ease;
+    }
+
+    .btn-main {
+      font-size: clamp(18px, 2.7dvh, 23px);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1;
+    }
+
+    .btn-sub {
+      color: rgba(34, 16, 4, 0.62);
+      font-size: clamp(7px, 1.18dvh, 9px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.95);
+      filter: brightness(0.72);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.18),
+        0 1px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .primary-btn:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.45) brightness(0.62);
+      opacity: 0.86;
+    }
+
+    .fast-btn {
+      display: flex;
+      flex: 0 0 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      width: 60px;
+      min-width: 56px;
+      min-height: 56px;
+      height: clamp(56px, 8.4dvh, 66px);
+      border: 2px solid #414357;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #222431 0%, #12131b 100%);
+      color: #8d899c;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 4px 0 #05060a;
+      transition:
+        transform 80ms ease,
+        filter 80ms ease,
+        color 120ms ease,
+        border-color 120ms ease,
+        background 120ms ease;
+    }
+
+    .fast-btn:active {
+      transform: scale(0.93);
+      filter: brightness(0.72);
+    }
+
+    .fast-btn.is-on {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background:
+        linear-gradient(180deg, rgba(255, 216, 77, 0.12), transparent 70%),
+        #1b180d;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 12px rgba(255, 196, 49, 0.18),
+        0 4px 0 #05060a;
+    }
+
+    .fast-glyph {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: -0.15em;
+      transform: translateX(-1px);
+    }
+
+    .fast-label {
+      font-size: clamp(7px, 1.15dvh, 9px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+    }
+
+    /* =========================================================
+       粒子 / 蒸汽 / 闪光
+       ========================================================= */
+    .particle-layer,
+    .steam-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .particle-layer {
+      z-index: 22;
+      overflow: visible;
+    }
+
+    .steam-layer {
+      z-index: 9;
+      overflow: hidden;
+    }
+
+    .combo-particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      margin-top: -2px;
+      background: var(--particle-color, var(--yellow));
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.16),
+        0 0 6px var(--particle-color, var(--yellow));
+      animation: particle-burst var(--particle-dur) ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    .steam-particle {
+      position: absolute;
+      width: var(--steam-size, 6px);
+      height: var(--steam-size, 6px);
+      margin-left: calc(var(--steam-size, 6px) / -2);
+      margin-top: calc(var(--steam-size, 6px) / -2);
+      background: var(--steam-color, rgba(255, 232, 190, 0.55));
+      box-shadow: 0 0 5px rgba(255, 224, 170, 0.18);
+      animation: steam-burst var(--steam-dur) ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    .screen-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 251, 226, 0.96), transparent 44%),
+        rgba(255, 196, 73, 0.42);
+    }
+
+    .screen-flash.is-flashing {
+      animation: screen-flash var(--flash-dur) ease-out both;
+    }
+
+    /* =========================================================
+       
+       ========================================================= */    /* =========================================================
+       飞牌层
+       ========================================================= */
+    .flying-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .flight-card {
+      position: fixed;
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      padding: 4px;
+      overflow: hidden;
+      border: 2px solid var(--tone-deep, #46485b);
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 34%),
+        linear-gradient(180deg, #1c1e29 0%, #101119 100%);
+      box-shadow:
+        0 0 0 2px rgba(255, 225, 157, 0.13),
+        0 0 20px rgba(255, 145, 62, 0.2),
+        5px 8px 0 rgba(0, 0, 0, 0.44);
+      transform-origin: center center;
+      pointer-events: none;
+      will-change: transform, opacity;
+      image-rendering: pixelated;
+    }
+
+    .flight-card .card-icon {
+      height: 84%;
+    }
+
+    /* =========================================================
+       动画
+       ========================================================= */
+    @keyframes screen-shake {
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+      25% {
+        transform: translate(-3px, 2px);
+      }
+      50% {
+        transform: translate(3px, -2px);
+      }
+      75% {
+        transform: translate(-2px, -1px);
+      }
+    }
+
+    @keyframes pot-icon-pop {
+      0% {
+        opacity: 0;
+        transform: scale(0.5) translateY(4px);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(1.16) translateY(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes flame-flicker {
+      0%,
+      100% {
+        transform: scaleY(1) translateY(0);
+        opacity: 0.82;
+      }
+      50% {
+        transform: scaleY(0.72) translateY(2px);
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes fire-blink {
+      0%,
+      100% {
+        opacity: 1;
+        transform: translateY(-50%) scale(1);
+      }
+      50% {
+        opacity: 0.34;
+        transform: translateY(-54%) scale(0.86);
+      }
+    }
+
+    @keyframes dish-in {
+      0% {
+        opacity: 0;
+        transform: translateY(7px) scale(0.97);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-1px) scale(1.01);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes particle-burst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--particle-dx), var(--particle-dy)) rotate(var(--particle-rot)) scale(0.35);
+      }
+    }
+
+    @keyframes steam-burst {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.5);
+      }
+      22% {
+        opacity: var(--steam-opacity, 0.55);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--steam-dx), var(--steam-dy)) scale(1.45);
+      }
+    }
+
+    @keyframes screen-flash {
+      0% {
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.85;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes new-badge-pulse {
+      0%,
+      100% {
+        filter: brightness(1);
+      }
+      50% {
+        filter: brightness(1.7);
+      }
+    }
+
+    /* =========================================================
+       桌面 / 横屏：420px 宽的 9:16 居中画框
+       ========================================================= */
+    @media (min-aspect-ratio: 1/1) {
+      body {
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background:
+          radial-gradient(ellipse at 50% 50%, rgba(255, 128, 41, 0.08), transparent 40%),
+          #05060a;
+      }
+
+      .game-container {
+        width: min(420px, calc((100dvh - 32px) * 9 / 16));
+        height: auto;
+        min-height: 0;
+        max-height: calc(100dvh - 32px);
+        aspect-ratio: 9 / 16;
+        border: 1px solid #242633;
+        border-radius: 28px;
+        box-shadow:
+          0 30px 90px rgba(0, 0, 0, 0.68),
+          0 0 0 1px rgba(255, 255, 255, 0.025);
+      }
+    }
+
+    @media (min-aspect-ratio: 1/1) and (max-height: 540px) {
+      .game-container {
+        grid-template-rows: 13fr 33fr 34fr 20fr;
+      }
+
+      .score-label {
+        display: none;
+      }
+
+      .top-zone {
+        padding-right: 48px;
+      }
+
+      .total-score {
+        font-size: clamp(24px, 8.2dvh, 38px);
+        text-shadow:
+          2px 2px 0 #6b300b,
+          3px 3px 0 #1d0f07;
+      }
+
+      .round-line {
+        font-size: 7px;
+        margin-top: 1px;
+      }
+
+      .round-score {
+        font-size: 10px;
+      }
+
+      .stats-row {
+        margin-top: 1px;
+        font-size: 6px;
+      }
+
+      .sound-toggle {
+        top: 0;
+        right: 4px;
+        width: 44px;
+        height: 44px;
+      }
+
+      .pot-assembly {
+        width: min(74%, 210px);
+      }
+
+      .pot-status {
+        margin-top: 1px;
+        font-size: 6px;
+      }
+
+      .dish-row {
+        min-height: 36px;
+        padding-top: 2px;
+        padding-bottom: 2px;
+      }
+
+      .dish-art {
+        width: 28px;
+        border-radius: 6px;
+      }
+
+      .dish-name {
+        font-size: 10px;
+      }
+
+      .dish-used {
+        min-height: 10px;
+        margin-top: 0;
+      }
+
+      .used-icon {
+        width: 11px;
+      }
+
+      .dish-gain {
+        font-size: 10px;
+      }
+
+      .hand-head {
+        height: 13px;
+        font-size: 6px;
+      }
+
+      .card-name {
+        font-size: 9px;
+        padding-top: 2px;
+      }
+
+      .card-category {
+        display: none;
+      }
+
+      .hand-card {
+        padding: 3px;
+        border-radius: 9px;
+      }
+
+      .card-art {
+        border-radius: 5px;
+      }
+
+      .action-zone {
+        padding-top: 4px;
+        padding-bottom: 4px;
+        gap: 6px;
+      }
+
+      .primary-btn,
+      .fast-btn {
+        height: 56px;
+        min-height: 56px;
+        border-radius: 14px;
+      }
+
+      .fast-btn {
+        width: 56px;
+      }
+
+      .btn-main {
+        font-size: 17px;
+      }
+
+      .btn-sub {
+        font-size: 6px;
+      }    }
+
+    @media (max-width: 340px) {
+      .stats-row {
+        gap: 5px;
+        font-size: 6px;
+      }
+
+      .round-line {
+        font-size: 7px;
+      }
+
+      .round-score {
+        font-size: 11px;
+      }
+
+      .hand-head {
+        font-size: 6px;
+      }
+
+      .btn-sub {
+        display: none;
+      }
+
+      .fast-btn {
+        width: 56px;
+      }
+    }
+  
+/* =========================================================
+   资料片扩展：稀有度 / 图鉴 / 自动解锁 / 稀有反馈
+   ========================================================= */
+:root {
+  --rare-dish-in-dur: 420ms;
+  --rarity-flash-dur: 320ms;
+  --draw-in-dur: 280ms;
+}
+
+/* ---------- 顶部图鉴入口与解锁提示 ---------- */
+.collection-btn {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  left: 7px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 1px solid #3e3f50;
+  border-radius: 11px;
+  background: rgba(15, 16, 23, 0.88);
+  color: var(--cream);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.48);
+  transition: transform 80ms ease, filter 80ms ease;
+}
+
+.collection-btn:active {
+  transform: scale(0.93);
+  filter: brightness(0.72);
+}
+
+.book-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45));
+}
+
+.collection-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.collection-progress b {
+  color: var(--yellow);
+  font-size: clamp(8px, 1.25dvh, 10px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.collection-progress em {
+  margin-top: 1px;
+  color: #6f6b7d;
+  font-size: 6px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}.stats-row/* ---------- 稀有度卡面 ---------- */
+.hand-card.rarity-common,
+.flight-card.rarity-common {
+  border-color: #3b3d50;
+}
+
+.hand-card.rarity-rare,
+.flight-card.rarity-rare {
+  border-color: #d9a628;
+  box-shadow:
+    0 0 0 1px rgba(116, 79, 13, 0.9),
+    0 0 13px rgba(255, 211, 72, 0.24),
+    2px 3px 0 rgba(0, 0, 0, 0.52);
+}
+
+.hand-card.rarity-legendary,
+.flight-card.rarity-legendary {
+  border-color: #a777ff;
+  box-shadow:
+    0 0 0 1px rgba(63, 34, 103, 0.95),
+    0 0 17px rgba(174, 120, 255, 0.4),
+    2px 3px 0 rgba(0, 0, 0, 0.52);
+}
+
+.hand-card.rarity-legendary .card-art,
+.flight-card.rarity-legendary .card-art {
+  box-shadow: inset 0 0 12px rgba(174, 120, 255, 0.18);
+}
+
+.hand-card.rarity-rare .card-art,
+.flight-card.rarity-rare .card-art {
+  box-shadow: inset 0 0 10px rgba(255, 210, 70, 0.12);
+}
+
+.card-category.card-rarity-common {
+  color: #858194;
+}
+
+.card-category.card-rarity-rare {
+  color: #ffd447;
+}
+
+.card-category.card-rarity-legendary {
+  color: #c9a7ff;
+  text-shadow: 0 0 7px rgba(180, 126, 255, 0.45);
+}
+
+/* 入锅后的稀有/传说图标 */
+.pot-icon {
+  position: relative;
+  overflow: visible;
+}
+
+.pot-icon.rarity-rare {
+  border-radius: 3px;
+  box-shadow: 0 0 8px rgba(255, 212, 71, 0.55);
+}
+
+.pot-icon.rarity-legendary {
+  border-radius: 3px;
+  box-shadow:
+    0 0 9px rgba(179, 124, 255, 0.8),
+    0 0 17px rgba(111, 57, 190, 0.45);
+}
+
+/* ---------- NEW 角标 ---------- */
+.new-corner {
+  position: absolute;
+  z-index: 8;
+  top: 1px;
+  right: 1px;
+  padding: 1px 3px;
+  border: 1px solid var(--yellow);
+  background: #3d310d;
+  color: var(--yellow);
+  font-family: var(--font-pixel);
+  font-size: 6px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  box-shadow: 1px 1px 0 #000;
+  pointer-events: none;
+  animation: new-badge-pulse var(--badge-pulse-dur) steps(2, end) 2;
+}
+
+.pot-icon .new-corner {
+  top: -4px;
+  right: -6px;
+  padding: 0 1px;
+  width: auto;
+  height: auto;
+  border-radius: 2px;
+  color: var(--yellow);
+  font-size: 4px;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+/* ---------- 稀有度闪光 ---------- */
+.rarity-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.rarity-flash.is-gold {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 229, 133, 0.72), transparent 50%),
+    linear-gradient(180deg, rgba(255, 191, 45, 0.2), transparent 78%);
+}
+
+.rarity-flash.is-purple {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(218, 170, 255, 0.8), transparent 48%),
+    linear-gradient(180deg, rgba(121, 55, 210, 0.25), transparent 82%);
+}
+
+.rarity-flash.is-active {
+  animation: rarity-flash var(--rarity-flash-dur) ease-out both;
+}
+
+.game-container.is-hitstop .rarity-flash {
+  animation-play-state: running !important;
+}
+
+/* ---------- 稀有菜肴 ---------- */
+.dish-row.is-rare {
+  border-color: #e7b735;
+  border-left-color: #ffd447;
+  background:
+    linear-gradient(90deg, rgba(255, 195, 53, 0.16), transparent 48%),
+    rgba(22, 20, 13, 0.97);
+  box-shadow:
+    0 0 0 1px rgba(139, 94, 8, 0.55),
+    0 0 18px rgba(255, 189, 38, 0.2),
+    2px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.dish-row.is-rare .dish-name {
+  color: #ffe694;
+}
+
+.dish-row.is-rare .dish-mult,
+.dish-row.is-rare .dish-gain {
+  color: #ffd447;
+}
+
+.dish-row.is-rare .dish-art {
+  border-color: #ffd447;
+  box-shadow:
+    inset 0 -5px 0 rgba(0, 0, 0, 0.25),
+    0 0 12px rgba(255, 198, 47, 0.36);
+}
+
+.dish-row.is-rare.is-revealed {
+  animation-name: dish-in-rare;
+  animation-duration: var(--rare-dish-in-dur);
+}
+
+.rare-tag {
+  position: absolute;
+  z-index: 5;
+  right: 1px;
+  bottom: 1px;
+  padding: 1px 2px;
+  border: 1px solid #ffe08a;
+  background: #6e4c08;
+  color: #fff3c2;
+  font-family: var(--font-pixel);
+  font-size: 5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  box-shadow: 1px 1px 0 #000;
+}
+.dish-icon-stack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 76%;
+  height: 72%;
+}
+
+.dish-icon-stack .dish-preview {
+  width: auto;
+  max-width: 48%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.dish-icon-stack .dish-preview:only-child {
+  max-width: 70%;
+}
+
+.dish-icon-stack .dish-preview.secondary {
+  height: 78%;
+  transform: translateY(4px);
+}
+
+.dish-unknown {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #8e719f;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* 飞牌必须位于图鉴与调试面板之下 */
+.flying-layer {
+  z-index: 250;
+}
+
+/* 秘制酱料 / 黑暗补偿提示 */
+.buff-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 13px;
+  color: #c8a7ff;
+  font-size: clamp(7px, 1.18dvh, 9px);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.buff-line .food-icon {
+  width: 11px;
+  height: 11px;
+}/* ---------- 图鉴 ---------- */
+.codex-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background: rgba(4, 5, 9, 0.88);
+}
+
+.codex-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 380px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  border: 2px solid #5d4d2c;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 187, 66, 0.08), transparent 42%),
+    #11130f;
+  box-shadow:
+    0 0 0 3px #06070a,
+    0 18px 52px rgba(0, 0, 0, 0.65);
+}
+
+.codex-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 10px 6px 13px;
+}
+
+.codex-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.codex-kicker {
+  color: #8a7b58;
+  font-size: clamp(6px, 1.05dvh, 8px);
+  letter-spacing: 0.25em;
+  line-height: 1.1;
+}
+
+.codex-title {
+  margin: 1px 0 0;
+  color: var(--cream);
+  font-size: clamp(17px, 3.1dvh, 23px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-shadow: 2px 2px 0 #4d2a0a;
+}
+
+.codex-total {
+  flex: 0 0 auto;
+  color: var(--yellow);
+  font-size: clamp(11px, 1.9dvh, 14px);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.codex-close,
+.debug-close {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #484a5e;
+  border-radius: 9px;
+  background: #171821;
+  color: #b8b2c4;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.codex-close:active,
+.debug-close:active {
+  transform: scale(0.92);
+  filter: brightness(0.75);
+}
+
+.codex-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 5px;
+  padding: 0 10px 7px;
+}
+
+.codex-tab {
+  flex: 1 1 0;
+  min-height: 37px;
+  border: 1px solid #3e4052;
+  border-radius: 8px;
+  background: #171821;
+  color: #817d8f;
+  font-size: clamp(8px, 1.35dvh, 10px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.codex-tab span {
+  display: block;
+  margin-top: 1px;
+  color: #5f5b6d;
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+.codex-tab.is-active {
+  border-color: #b58a31;
+  background: #2a2415;
+  color: var(--cream);
+}
+
+.codex-tab.is-active span {
+  color: #b9a575;
+}
+
+.codex-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 10px 13px;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #4d4a5d #12130f;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.codex-grid.is-dishes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.codex-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 3px 4px;
+  border: 1px solid #353746;
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 44%),
+    #171820;
+  color: var(--ink);
+  text-align: center;
+}
+
+.codex-card.rarity-rare,
+.codex-card.tier-rare {
+  border-color: #a87d22;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 205, 65, 0.1), transparent 62%),
+    #1b1912;
+  box-shadow: inset 0 0 0 1px rgba(255, 208, 68, 0.07);
+}
+
+.codex-card.rarity-legendary {
+  border-color: #7e55c2;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(176, 121, 255, 0.14), transparent 62%),
+    #181222;
+  box-shadow: inset 0 0 0 1px rgba(179, 124, 255, 0.09);
+}
+
+.codex-card.tier-advanced {
+  border-color: #47667f;
+}
+
+.codex-card.tier-fallback {
+  border-color: #5a426c;
+}
+
+.codex-card.is-locked {
+  border-style: dashed;
+  border-color: #34323f;
+  background: #12131a;
+  color: #565264;
+}
+
+.codex-icon-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  margin-bottom: 2px;
+  overflow: hidden;
+  border: 1px solid #303240;
+  border-radius: 6px;
+  background: #0c0d13;
+}
+
+.codex-card.rarity-rare .codex-icon-wrap {
+  border-color: #7d5b18;
+}
+
+.codex-card.rarity-legendary .codex-icon-wrap {
+  border-color: #5b3893;
+}
+
+.codex-card.tier-rare .codex-icon-wrap {
+  border-color: #a57b20;
+}
+
+.codex-card.is-locked .codex-icon-wrap {
+  border-style: dashed;
+  border-color: #34323f;
+  color: #4c495a;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.codex-ing-icon {
+  width: 29px;
+  height: 29px;
+}
+
+.codex-dish-art {
+  width: 35px;
+  height: 35px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.codex-dish-art::before {
+  display: none;
+}
+
+.codex-dish-art .dish-icon-stack {
+  width: 100%;
+  height: 100%;
+}
+
+.codex-dish-art .dish-preview {
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+}
+
+.codex-card b {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  color: inherit;
+  font-size: clamp(8px, 1.35dvh, 10px);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codex-card.is-dish b {
+  font-size: clamp(9px, 1.5dvh, 11px);
+}
+
+.codex-meta {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 1px;
+  color: #716d80;
+  font-size: 6px;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codex-card.rarity-rare .codex-meta {
+  color: #a28b58;
+}
+
+.codex-card.rarity-legendary .codex-meta {
+  color: #9b82bd;
+}
+
+.codex-time {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 1px;
+  color: #4f4c5c;
+  font-size: 5.5px;
+  font-style: normal;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codex-special {
+  display: block;
+  width: 100%;
+  margin-top: 1px;
+  color: #b99aef;
+  font-size: 5.5px;
+  line-height: 1.2;
+  white-space: normal;
+}
+/* ---------- 解锁提示 ---------- */
+.unlock-toast {
+  position: absolute;
+  z-index: 12;
+  top: calc(100% + 2px);
+  left: 50%;
+  max-width: calc(100% - 24px);
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 212, 71, 0.48);
+  border-radius: 6px;
+  background: rgba(9, 10, 14, 0.94);
+  color: var(--yellow);
+  font-size: clamp(7px, 1.2dvh, 9px);
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  pointer-events: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+
+.unlock-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition: none;
+}
+
+/* ---------- 调试面板 ---------- */
+.debug-panel {
+  position: absolute;
+  z-index: 350;
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 116px);
+  left: 8px;
+  right: 8px;
+  max-height: calc(100dvh - 170px);
+  overflow-y: auto;
+  padding: 7px 9px 8px;
+  border: 1px solid #6c5a30;
+  border-radius: 8px;
+  background: rgba(7, 8, 12, 0.96);
+  color: #a9a3b5;
+  font-family: var(--font-pixel);
+  font-size: clamp(7px, 1.15dvh, 9px);
+  line-height: 1.5;
+  box-shadow:
+    0 0 0 2px #05060a,
+    0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+.debug-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+  color: #ffd447;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.debug-close {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+}
+
+.debug-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 9px;
+}.debug-panel b {
+  color: #e9dfc6;
+  font-weight: 700;
+}
+
+/* ---------- 新动效 ---------- */
+@keyframes rarity-flash {
+  0% { opacity: 0; }
+  16% { opacity: 0.82; }
+  100% { opacity: 0; }
+}
+
+@keyframes dish-in-rare {
+  0% {
+    opacity: 0;
+    transform: translateY(9px) scale(0.93);
+    filter: brightness(1.9) saturate(1.4);
+  }
+  48% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.025);
+    filter: brightness(1.22) saturate(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1) saturate(1);
+  }
+}
+
+/* ---------- 响应式补丁 ---------- */
+@media (max-width: 340px) {
+  .collection-btn {
+    top: 2px;
+    left: 4px;
+    padding: 0 4px;
+    gap: 3px;
+  }
+
+  .book-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .collection-progress b {
+    font-size: 7px;
+  }
+
+  .collection-progress em {
+    display: none;
+  }
+
+  .stats-row {
+    gap: 4px;
+    font-size: 7px;
+  }  .codex-overlay {
+    padding: 5px;
+  }
+
+  .codex-panel {
+    max-height: calc(100dvh - 10px);
+  }
+
+  .codex-head {
+    padding: 8px 7px 5px 9px;
+  }
+
+  .codex-title {
+    font-size: 16px;
+  }
+
+  .codex-tabs {
+    padding: 0 7px 5px;
+  }
+
+  .codex-body {
+    padding: 1px 7px 9px;
+  }
+
+  .codex-grid {
+    gap: 4px;
+  }
+
+  .codex-card {
+    padding: 4px 2px 3px;
+  }
+
+  .codex-icon-wrap {
+    width: 31px;
+    height: 31px;
+  }
+
+  .codex-ing-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .codex-dish-art {
+    width: 31px;
+    height: 31px;
+  }
+
+  .debug-panel {
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 104px);
+    font-size: 6.5px;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) and (max-height: 540px) {
+  .collection-btn {
+    top: 0;
+    left: 4px;
+    height: 38px;
+    min-width: 38px;
+    padding: 0 4px;
+  }
+
+  .book-icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .collection-progress b {
+    font-size: 7px;
+  }
+
+  .collection-progress em {
+    display: none;
+  }  .codex-panel {
+    max-height: calc(100dvh - 10px);
+  }
+
+  .codex-card {
+    padding: 3px 2px;
+  }
+
+  .codex-icon-wrap {
+    width: 27px;
+    height: 27px;
+  }
+
+  .codex-ing-icon {
+    width: 23px;
+    height: 23px;
+  }
+
+  .codex-dish-art {
+    width: 27px;
+    height: 27px;
+  }
+
+  .codex-time {
+    display: none;
+  }
+
+  .debug-panel {
+    top: auto;
+    bottom: 82px;
+  }
+}
+
+/* ---------- 抽卡两步操作 / 跳过 / 新食材确认 ---------- */
+.skip-btn {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  min-width: 48px;
+  min-height: 56px;
+  height: clamp(56px, 8.4dvh, 66px);
+  border: 1px solid #5b5035;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #242218 0%, #12130e 100%);
+  color: #e8d9a3;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 0 #05060a;
+  transition: transform 80ms ease, filter 80ms ease;
+}
+
+.skip-btn:active {
+  transform: scale(0.93);
+  filter: brightness(0.72);
+}
+
+.skip-btn:disabled {
+  opacity: 0.55;
+}
+
+.draw-particle-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hand-card.is-pending {
+  opacity: 0;
+  transform: scale(0.72) translateY(10px);
+}
+
+.hand-card.is-drawn {
+  animation: hand-draw-in var(--draw-in-dur) cubic-bezier(0.2, 0.85, 0.25, 1.12);
+}
+
+.hand-card.pop-new::before,
+.hand-card.pop-rare::before,
+.hand-card.pop-legend::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border: 2px solid var(--draw-ring, #ffd447);
+  border-radius: inherit;
+  box-shadow: 0 0 18px var(--draw-ring, #ffd447);
+  pointer-events: none;
+  animation: draw-ring var(--draw-in-dur) ease-out both;
+}
+
+.hand-card.pop-new {
+  --draw-ring: #ffe9be;
+}
+
+.hand-card.pop-rare {
+  --draw-ring: #ffd447;
+}
+
+.hand-card.pop-legend {
+  --draw-ring: #c39bff;
+}
+
+@keyframes hand-draw-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(10px);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes draw-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+
+/* 图鉴重置 */
+.codex-footer {
+  flex: 0 0 auto;
+  padding: 7px 10px 10px;
+  border-top: 1px solid #2d2a23;
+}
+
+.codex-reset {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #6f3439;
+  border-radius: 8px;
+  background: #241316;
+  color: #ff9d9d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: transform 70ms ease, filter 70ms ease;
+}
+
+.codex-reset:active {
+  transform: scale(0.98);
+  filter: brightness(0.78);
+}
+
+/* 新食材放大确认 */
+.new-showcase-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 420;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(4, 5, 9, 0.9);
+}
+
+.new-showcase-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 360px);
+  max-height: 100%;
+  padding: 14px;
+  overflow: hidden;
+  border: 2px solid #b58b32;
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 198, 65, 0.13), transparent 46%),
+    #15150f;
+  box-shadow:
+    0 0 0 3px #06070a,
+    0 0 30px rgba(255, 190, 56, 0.16),
+    0 18px 48px rgba(0, 0, 0, 0.62);
+  animation: showcase-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes showcase-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.new-showcase-kicker {
+  color: #b99852;
+  font-size: 7px;
+  letter-spacing: 0.24em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.new-showcase-title {
+  margin: 2px 0 2px;
+  color: var(--cream);
+  font-size: clamp(20px, 3.7dvh, 27px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 2px 2px 0 #4d2a0a;
+}
+
+.new-showcase-sub {
+  margin: 0 0 8px;
+  color: #aaa2b1;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.new-showcase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1px;
+  overscroll-behavior: contain;
+}
+
+.new-showcase-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #454758;
+  border-radius: 11px;
+  background:
+    linear-gradient(90deg, rgba(255, 210, 80, 0.05), transparent 60%),
+    #1c1d25;
+}
+
+.new-showcase-card.rarity-rare {
+  border-color: #a57b20;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(255, 203, 61, 0.12), transparent 42%),
+    #1d1a13;
+}
+
+.new-showcase-card.rarity-legendary {
+  border-color: #845cc4;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(179, 124, 255, 0.16), transparent 42%),
+    #1a1423;
+}
+
+.new-showcase-card.tier-advanced {
+  border-color: #47667f;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(116, 199, 255, 0.1), transparent 42%),
+    #151d22;
+}
+
+.new-showcase-card.tier-rare {
+  border-color: #a57b20;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(255, 203, 61, 0.12), transparent 42%),
+    #1d1a13;
+}
+
+.new-showcase-card.tier-fallback {
+  border-color: #7e55c2;
+  background:
+    radial-gradient(circle at 18% 50%, rgba(179, 124, 255, 0.14), transparent 42%),
+    #181222;
+}
+
+.new-showcase-icon-wrap {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  overflow: hidden;
+  border: 2px solid #5c4c2e;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 58%, rgba(255, 220, 145, 0.12), transparent 66%),
+    #0c0d12;
+}
+
+.new-showcase-card.rarity-rare .new-showcase-icon-wrap {
+  border-color: #a57b20;
+}
+
+.new-showcase-card.rarity-legendary .new-showcase-icon-wrap {
+  border-color: #845cc4;
+}
+
+.new-showcase-dish-wrap {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  overflow: hidden;
+  border: 2px solid #5c4c2e;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 58%, rgba(255, 220, 145, 0.12), transparent 66%),
+    #0c0d12;
+}
+
+.new-showcase-card.tier-advanced .new-showcase-dish-wrap {
+  border-color: #47667f;
+}
+
+.new-showcase-card.tier-rare .new-showcase-dish-wrap {
+  border-color: #a57b20;
+}
+
+.new-showcase-card.tier-fallback .new-showcase-dish-wrap {
+  border-color: #7e55c2;
+}
+
+.new-showcase-dish-wrap .dish-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 9px;
+}
+
+.new-showcase-dish-wrap .dish-preview {
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.4));
+}
+
+.new-showcase-icon {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.4));
+}
+
+.new-showcase-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.new-showcase-name {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--cream);
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.new-showcase-rarity {
+  color: var(--yellow);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.new-showcase-special {
+  color: #b8a9cf;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.new-showcase-confirm {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 11px;
+  background: linear-gradient(180deg, #ffc04e 0%, #ff842e 100%);
+  color: #1b0e04;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.36),
+    0 4px 0 #7c350a;
+}
+
+.new-showcase-confirm:active {
+  transform: scale(0.98);
+  filter: brightness(0.78);
+}
+
+@media (max-width: 340px) {
+  .skip-btn {
+    width: 48px;
+    min-width: 46px;
+    font-size: 9px;
+  }
+
+  .new-showcase-panel {
+    padding: 11px;
+  }
+
+  .new-showcase-icon-wrap,
+  .new-showcase-dish-wrap {
+    width: 66px;
+    height: 66px;
+  }
+
+  .new-showcase-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .new-showcase-dish-wrap .dish-art {
+    width: 54px;
+    height: 54px;
+  }
+
+  .new-showcase-name {
+    font-size: 15px;
+  }
+
+  .new-showcase-special {
+    font-size: 7px;
+  }
+}
+
+/* 独立像素素材：新食材、书本 */
+/* potato */
+
+
+/* cabbage */
+
+
+/* tofu */
+
+
+/* shrimp */
+
+
+/* mushroom */
+
+
+/* bacon */
+
+
+/* truffle */
+
+
+/* sauce */
+
+
+/* home *//* feast *//* dark *//* none *//* book */
+
+
+
+/* 深夜厨房 */
+body { background:radial-gradient(ellipse,#a95829,#381e20) !important }
+#gameContainer {background:#ae6332 var(--artkitchen) center/100% 100%;border-color:#7d401f}
+#gameContainer:after {display:none}
+#lobby {position:absolute;inset:0;z-index:270;background:#632b1d var(--arthall) center/100% 100%;text-align:center;color:#ffefbf}
+#lobby h1 {position:absolute;top:11%;width:100%;font:bold clamp(34px,min(13vw,6dvh),52px)/1.15 "Microsoft YaHei",sans-serif;margin:0;letter-spacing:4px;
+ color:#ffde84;text-shadow:0 3px #bd571a,0 6px #481f1a,3px 0 #481f1a,-3px 0 #481f1a,0 -3px #481f1a,0 7px 14px #31101b}
+#lobby h1 small {display:block;font-size:.36em;letter-spacing:1px;margin-bottom:8px;color:#fff3cc;text-shadow:0 2px 2px #351420,0 0 8px #180c1b}
+.welcome {position:absolute;top:72%;width:100%;display:grid;justify-items:center;gap:clamp(6px,1.25dvh,12px)}
+#lobby button,#homeKitchen {border:2px solid #491b10;border-radius:9px;color:#fff1c6;background:linear-gradient(#914624,#632718);box-shadow:inset 0 2px #dc8940,0 3px #44160d;cursor:pointer;font:bold 14px "Microsoft YaHei",sans-serif;padding:8px 14px}
+#lobby #enterKitchen {width:68%;font-size:clamp(18px,3dvh,24px);letter-spacing:4px;color:#53210e;padding:1.4dvh 0;background:linear-gradient(#ffe68c,#ffab3d);box-shadow:inset 0 3px #fff6b1,0 4px #6e2e15}
+#lobby button:active {transform:translateY(2px)}
+#lobby nav {display:flex;gap:8px}
+#summary {font:bold 13px sans-serif;text-shadow:0 2px #452015;background:#41150fba;border-radius:5px;padding:4px 12px}
+#sheet {position:absolute;inset:0;background:#301319ee;padding:20% 5% 5%;overflow:auto;font:bold 16px sans-serif}
+#details {display:grid;gap:10px;margin:24px auto;width:80%}
+#details p {margin:0;padding:9px;background:#723824;border:1px solid #d39650;border-radius:7px}
+#homeKitchen {position:absolute;right:8px;top:max(8.5%,49px);z-index:13;font-size:12px;padding:4px 7px}
+#homeKitchen:disabled {visibility:hidden}
+.top-zone {background:linear-gradient(#301413ee,#472011cf);border-bottom:2px solid #ffbf5c}
+#gameContainer :is(.stats-row,.round-line,.score-label,.hand-head,.hand-head em,.hand-count) {color:#ffe7bd;font-size:clamp(10px,1.35dvh,12px);text-shadow:0 1px #472115}
+#growth {position:absolute;top:15.4%;left:50%;transform:translateX(-50%);width:63%;padding:4px 6px;background:#472015f5;color:#ffecb9;border:1px solid #e5a259;border-radius:6px;z-index:4;text-align:center;font:bold clamp(10px,1.35dvh,12px) sans-serif;pointer-events:none}
+#growth div {background:#240f09;margin-top:3px;height:5px}
+#meter {display:block;background:#ffbe47;height:100%;transition:width .4s}
+#potStatus {color:#fff0c4;background:#502419;font:bold clamp(11px,1.55dvh,14px) sans-serif;padding:4px 11px;border-radius:6px;box-shadow:0 2px #b67232}
+#handZone {background:#672d1644}
+.hand-head {background:#532116db;padding:4px 10px;border-radius:5px}
+#handLayout .hand-slot {background:linear-gradient(140deg,#ffedbbf5,#edaa54ec);border:3px double #934320;box-shadow:inset 0 0 0 3px #ffe4a0,0 3px #6e2f16;color:#9c5429}
+#handLayout .hand-slot * {color:#9c5429;text-shadow:0 1px #ffe9b1}
+.action-zone {background:#4d1e10b8}
+#fastBtn,#soundToggle,#collectionBtn,.pot-handle {background:#46251e;border-color:#d18b4a;color:#ffda83}
+#gameContainer .pot-body {background:linear-gradient(90deg,#352028 6%,#65392e 7% 13%,#925036 14% 16%,#58322c 17% 74%,#44202a 75% 90%,#281722 91%);border-color:#351822;box-shadow:inset 0 -9px #301a20,inset 0 -13px #ab5227}
+#gameContainer .pot-lid {background:linear-gradient(#ffcf72 5%,#be5428 8% 24%,#96331c 25% 65%,#70201c 66% 88%,#f69942 90%);border-color:#421b16}
+.pot-mouth {border-color:#ffb45a;background:radial-gradient(ellipse at bottom,#ce5a24,#411c1b 65%)}
+.pot-fire {background:radial-gradient(ellipse,#ffcd39,#fc6413 40%,transparent 71%);animation:burn .55s steps(3) infinite alternate}
+@keyframes burn {to{width:62%;filter:brightness(1.25)}}
+#gameContainer .flame {opacity:1}
+#gameContainer[data-phase=ready] .pot-assembly:after,#lobby:after {content:"";position:absolute;left:42%;top:22%;width:6px;height:12px;box-shadow:21px -6px #fff3db,-14px 4px #fff3db;background:#fff3db;animation:waft 2.3s steps(10) infinite;pointer-events:none;z-index:9}
+#lobby:after {left:31%;top:53%}
+@keyframes waft {from{opacity:0}40%{opacity:.8}to{translate:9px -48px;opacity:0}}
+.dish-art img,.shadowFood img {width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.shadowFood img,.shadowFood .food-icon {filter:brightness(0) invert(.42)}
+.formula {font:11px/1.25 sans-serif;color:#ffe1ab;white-space:normal}
+#codexOverlay,#newShowcase {background:#291312c9}
+.codex-panel,.new-showcase-panel {background:#43251f;border-color:#efa856}
+#codexBody .codex-card {height:auto;background:#2d1c1a}
+#codexBody .codex-card.is-dish {min-height:136px}
+@media(max-height:650px){#gameContainer .total-score{font-size:28px}#homeKitchen{top:9%}.welcome{gap:7px}#lobby button{padding:6px 11px}}
+#potZone {padding-top:36px}
+#potAssembly {max-height:calc(100% - 32px);width:auto;height:78%;max-width:80%;flex:none}
+#dishBoard {top:34px}
+#dishBoard .dish-row {background:#41231ef7;min-height:0;flex-shrink:1}
+#gameContainer .hand-card,.flight-card {background:linear-gradient(#70412d,#40221c)}
+#gameContainer .hand-card.rarity-common {border-color:#b97842}
+#gameContainer .card-art {background:radial-gradient(#ffedb7,#d59858);border-color:#e8aa62}
+#gameContainer .rarity-rare .card-art {background:radial-gradient(#ffffc9,#f5aa21)}
+#gameContainer .rarity-legendary .card-art {background:radial-gradient(#fff7fa,#a979df)}
+#gameContainer .card-category {font-size:10px}
+#gameContainer .card-rarity-common {color:#ffdeae}
+#codexBody .codex-icon-wrap,#codexBody .codex-dish-art {width:44px;height:44px;background:#56342a}
+#codexBody .shadowFood {background:#271818}
+#codexBody .shadowFood .food-icon {width:34px;height:34px}
+#codexBody .codex-card {justify-content:center;gap:3px;padding:6px 2px}
+#codexBody .codex-card b {font:bold 12px/1.25 sans-serif;white-space:normal;max-height:none}
+#codexBody :is(.codex-time,.codex-meta),.codex-tab span {font:10px/1.2 sans-serif;color:#efd7b5}
+#unlockToast {font: bold 12px sans-serif;padding:6px;z-index:26}
+#lobby button:focus:not(:focus-visible),#drawBtn:focus:not(:focus-visible){outline:0}
+#gameContainer .pot-body:after {content:"✦";height:auto;bottom:auto;color:#ffcc77;position:absolute;left:43%;top:39%;width:14%;text-align:center;background:#914621;border:2px solid #d89148;border-radius:5px;font:16px/1.2 sans-serif}
+@media(max-height:660px){
+#dishBoard .dish-row {padding:1px 5px}
+#dishBoard .dish-art {width:28px}
+#dishBoard .dish-used {height:13px}
+#gameContainer .card-name {font-size:11px}
+#gameContainer .card-category {font-size:9px}
+}
+
+
+#gameContainer[data-phase=cooking] .pot-fire {filter:brightness(1.4);scale:1.2;transform-origin:left bottom}
+#gameContainer .slot-caption {font:11px sans-serif}
+#gameContainer .new-showcase-card {background:#341c1a}
+#gameContainer .new-showcase-special {font-size:12px;color:#ffe0a2}
+#gameContainer .new-showcase-confirm {font-size:15px}
+#gameContainer .codex-tab {font-size:12px}
+#gameContainer .codex-reset {font-size:12px}
+#gameContainer .slot-mark {font-size:20px}
+#gameContainer .pot-scene.is-lid-closed .pot-body {animation:simmer .13s steps(2) infinite alternate}
+@keyframes simmer {to{translate:2px -2px}}
+@media(max-height:620px){#dishBoard:has(.dish-row:nth-child(4)) .dish-used {display:none}}
+
+#growth {pointer-events:auto;cursor:help}
+#codexOverlay,#newShowcase {grid-template-rows:minmax(0,1fr)}
+#codexOverlay .codex-panel {max-height:100%}
+#potAssembly:before {content:"";position:absolute;bottom:-1px;left:7%;width:86%;height:8%;border:3px solid #33191b;border-radius:4px;background:linear-gradient(#b6794a 0 15%,#613330 16% 65%,#33191b 66%);box-shadow:0 4px #5a2c2066}
+#potAssembly .pot-fire {z-index:1;bottom:3%;height:11%;background:radial-gradient(ellipse,#ffeb98,#ff9314 42%,#f05113 55%,transparent 72%)}
+#potAssembly .pot-lid:before {background:#66392a;border-color:#ffc475}
+#gameContainer .slot-caption {letter-spacing:1px}
+#gameContainer .btn-sub,#gameContainer .fast-label {font-size:11px}
+#gameContainer .hand-slot {background:linear-gradient(135deg,#fff1c7,#ecb765);border-radius:9px}
+#gameContainer .hand-slot .slot-mark {font:bold 24px monospace}
+#gameContainer .codex-card .formula {color:#ffd27d}
+#gameContainer .new-showcase-sub {font-size:11px}
+#gameContainer .dish-gain {font-size:13px}
+#gameContainer .dish-name {font-size:12px}
+#gameContainer .dish-mult {font-size:11px}
+#gameContainer .pot-status {margin-top:7px}
+@media(max-height:620px){#gameContainer .dish-name {font-size:10px}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#handLayout:is([data-rows="3"],[data-rows="4"]) {--hand-gap:4px}
+#handLayout:is([data-rows="3"],[data-rows="4"]) :is(.hand-card,.hand-slot) {min-height:0;padding:2px;border-radius:7px}
+#handLayout:is([data-rows="3"],[data-rows="4"]) .card-category {display:none}
+#handLayout:is([data-rows="3"],[data-rows="4"]) .card-name {font: bold 10px/12px sans-serif;margin:0}
+#handLayout:is([data-rows="3"],[data-rows="4"]) .card-art {min-height:0;border:0;border-radius:4px;margin:0;flex:1}
+#handLayout:is([data-rows="3"],[data-rows="4"]) .card-icon {height:100%;width:auto;aspect-ratio:1;max-width:100%}
+#handLayout .hand-card[data-chain] {border-color:var(--chain);box-shadow:0 0 6px var(--chain)}
+[data-chain="2"] {--chain:#ffe09c}
+[data-chain="3"] {--chain:#51dafa}
+[data-chain="5"] {--chain:#d399ff}
+[data-chain="7"] {--chain:#ffcf16}
+[data-chain="10"] {--chain:#ff729e}
+.hand-card[data-chain]:after {content:attr(data-badge);position:absolute;top:0;right:0;background:var(--chain);color:#391c11;font:bold 11px/14px sans-serif;padding:0 2px;border-radius:0 0 0 5px;z-index:4}
+#gameContainer .crown {background:radial-gradient(#ffdc83,#70221d);position:relative}
+.crown .food-icon {width:82%;height:82%}
+#gameContainer .crown b {position:absolute;right:0;bottom:0;color:#321425;background:var(--dish-accent);font:bold 10px/12px sans-serif;padding:0 2px}
+#dishFilter {margin:4px 10px;padding:5px 8px;background:#ffe6ae;color:#512009;border-radius:5px;font:bold 13px sans-serif}
+#dishBoard.crowded {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:3px}
+#dishBoard.crowded .buff-line {grid-column:span 2}
+#dishBoard.crowded .dish-row {padding:1px 3px;gap:3px}
+#dishBoard.crowded .dish-art {width:min(6vw,3.4dvh)}
+#dishBoard.crowded :is(.dish-used,.new-badge,.rare-tag,.dish-mult){display:none}
+#dishBoard.crowded .dish-name {font:bold 11px/1.2 sans-serif;white-space:normal}
+#dishBoard.crowded .dish-gain {font-size:10px}
+#dishBoard .dish-used {overflow:hidden}
+#gameContainer .jackpot {position:absolute;z-index:180;inset:32% 5% auto;background:#431c1af5;color:#ffde66;text-align:center;font:bold 24px sans-serif;padding:18px 0;border:4px double;border-radius:10px;pointer-events:none;animation:jack .94s both}
+@keyframes jack {0%{scale:.6}25%{scale:1.04}80%{scale:1;opacity:1}100%{opacity:0}}
+#gameContainer .rainbow {background:linear-gradient(115deg,#ad3c34,#943594,#304eb7,#247c61)}
+@media(max-height:710px){
+#handLayout[data-rows="4"] :is(.card-name,.slot-caption){display:none}
+#handLayout[data-rows="4"] .card-art {height:100%}
+}
+
+
+.dish-art .garnish {position:absolute;right:0;bottom:0;width:39%;height:39%;border-radius:50%;background-color:#fff4d6}
+.shadowFood .garnish {display:none}
+#codexBody .shadowFood .dish-art {border:0;background:transparent;box-shadow:none}
+#codexBody .codex-card.is-locked {opacity:.87}
+#codexBody .codex-card .formula {overflow-wrap:anywhere;padding:0 4px}
+#dishBoard.crowded .crown b {display:none}
+#dishBoard.crowded .dish-art {width:min(8vw,4dvh)}
+#dishBoard.crowded .dish-row {border-color:var(--dish-accent)}
+#dishBoard.crowded .dish-body {overflow:hidden}
+#gameContainer .collection-btn {min-width:64px}
+#gameContainer #collectionProgress {letter-spacing:0;font: bold 11px sans-serif}
+#dishBoard.crowded .dish-title {flex-wrap:wrap;gap:1px}
+#dishBoard.crowded .dish-mult {display:inline;font:10px sans-serif}
+@media(max-height:670px){#dishBoard.crowded .dish-mult{display:none}}
+#codexBody .shadowFood .dish-art {width:40px;height:40px}
+#codexBody .shadowFood .dish-art:before {display:none}
+#codexBody .shadowFood .dish-art img {filter:brightness(0) invert(.56)}
+#codexBody .shadowFood .crown b {display:none}
+#dishBoard.crowded .buff-line {background:#371910;color:#ffebad;border-radius:4px;align-self:center;padding:4px}
+#gameContainer .hand-card.is-spent:after {display:none}
+#gameContainer .hand-card[data-chain]:not(.is-spent) {border-color:var(--chain)}
+#gameContainer .dish-art.plate,#foodDetail .plate,#codexBody .dish-art.plate {
+  background-color:#291817;background-size:400% 400%;background-repeat:no-repeat;
+  image-rendering:auto;box-shadow:none;border-color:var(--dish-accent)
+}
+.plate:before {display:none}
+#codexBody .shadowFood .plate {filter:brightness(0.55) grayscale(1)}
+#codexBody .codex-icon-wrap:has(.plate),#codexBody .codex-dish-art.plate {width:66px;height:66px}
+#codexBody [data-detail] {cursor:zoom-in}
+#codexBody [data-detail]:hover {border-color:#ffcf64}
+#foodDetail {margin:auto;width:min(94vw,354px);padding:15px;background:#3b201c;border:3px double #ffcb73;border-radius:15px;color:#ffedbe;text-align:center}
+#foodDetail::backdrop {background:#180b09d9}
+.souvenir {display:grid;justify-items:center;gap:9px;color:#ffe6ac;text-align:center;font:17px/1.4 sans-serif}
+.souvenir .dish-art {width:min(76vw,295px,48dvh);height:auto;aspect-ratio:1;border-radius:12px}
+.souvenir strong {font-size:21px}
+.souvenir small {font-size:14px;white-space:normal}
+#closeDetail {margin-top:12px;background:#ffbb55;color:#452013;border-radius:8px;padding:9px 25px;font:bold 15px sans-serif;cursor:pointer}
+#gameContainer .stats-row {gap:5px;font:bold clamp(9px,2.8vw,11px) sans-serif;white-space:nowrap}
+#cookMeter {color:#ffdd80}
+#gameContainer .card-name {white-space:nowrap;letter-spacing:0}
+#growth {width:72%}
+#gameContainer .new-showcase-dish-wrap:has(.plate),#gameContainer .new-showcase-dish-wrap .plate{width:76px;height:76px}
+#gameContainer .new-showcase-list {min-height:0;overflow-y:auto}
+#gameContainer .new-showcase-list .souvenir .plate {width:min(55vw,220px,34dvh)}
+#gameContainer .new-showcase-name {flex-wrap:wrap}
+@media(max-width:350px){#gameContainer .stats-row {gap:3px;font-size:9px}}
+
+
+#codexBody .families {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#codexBody .families .codex-card {padding:6px 1px;overflow:hidden}
+#codexBody .families .codex-card b {font-size:11px}
+#codexBody .families .formula {font-size:10px}
+[data-chain="4"] {--chain:#ffa9ea}
+#gameContainer .stats-row {gap:4px;letter-spacing:0}
+#gameContainer #cookMeter {padding-left:3px;border-left:1px solid #bd8545}
+@media(max-width:350px){#gameContainer .stats-row {font-size:9px;gap:2px}}
+#dishFilter {color-scheme:light;background-color:#ffe6ae;color:#512009}
+/* Shared 4 x 4 transparent sprite atlases */
+.food-icon.icon-egg{background-position:0.000000% 0.000000%}
+.food-icon.icon-rice{background-position:33.333333% 0.000000%}
+.food-icon.icon-tomato{background-position:66.666667% 0.000000%}
+.food-icon.icon-cabbage{background-position:100.000000% 0.000000%}
+.food-icon.icon-truffle{background-position:0.000000% 33.333333%}
+.food-icon.icon-mushroom{background-position:33.333333% 33.333333%}
+.food-icon.icon-spicy{background-position:66.666667% 33.333333%}
+.food-icon.icon-cheese{background-position:100.000000% 33.333333%}
+.dish-art.sheet0,.food-icon.icon-egg,.food-icon.icon-rice,.food-icon.icon-tomato,.food-icon.icon-cabbage,.food-icon.icon-truffle,.food-icon.icon-mushroom,.food-icon.icon-spicy,.food-icon.icon-cheese{background-image:var(--art0)!important}
+.food-icon.icon-scallion{background-position:0.000000% 0.000000%}
+.food-icon.icon-noodles{background-position:33.333333% 0.000000%}
+.food-icon.icon-potato{background-position:66.666667% 0.000000%}
+.food-icon.icon-tofu{background-position:100.000000% 0.000000%}
+.food-icon.icon-luncheon{background-position:0.000000% 33.333333%}
+.food-icon.icon-shrimp{background-position:33.333333% 33.333333%}
+.food-icon.icon-bacon{background-position:66.666667% 33.333333%}
+.food-icon.icon-sauce{background-position:100.000000% 33.333333%}
+.food-icon.icon-carrot{background-position:0.000000% 66.666667%}
+.food-icon.icon-garlic{background-position:33.333333% 66.666667%}
+.food-icon.icon-chili{background-position:66.666667% 66.666667%}
+.food-icon.icon-onion{background-position:100.000000% 66.666667%}
+.food-icon.icon-broccoli{background-position:0.000000% 100.000000%}
+.food-icon.icon-pumpkin{background-position:33.333333% 100.000000%}
+.food-icon.icon-aubergine{background-position:66.666667% 100.000000%}
+.food-icon.icon-enoki{background-position:100.000000% 100.000000%}
+.dish-art.sheet1,.food-icon.icon-scallion,.food-icon.icon-noodles,.food-icon.icon-potato,.food-icon.icon-tofu,.food-icon.icon-luncheon,.food-icon.icon-shrimp,.food-icon.icon-bacon,.food-icon.icon-sauce,.food-icon.icon-carrot,.food-icon.icon-garlic,.food-icon.icon-chili,.food-icon.icon-onion,.food-icon.icon-broccoli,.food-icon.icon-pumpkin,.food-icon.icon-aubergine,.food-icon.icon-enoki{background-image:var(--art1)!important}
+.food-icon.icon-soy{background-position:0.000000% 0.000000%}
+.food-icon.icon-pea{background-position:33.333333% 0.000000%}
+.food-icon.icon-bamboo{background-position:66.666667% 0.000000%}
+.food-icon.icon-fish{background-position:100.000000% 0.000000%}
+.food-icon.icon-crab{background-position:0.000000% 33.333333%}
+.food-icon.icon-scallop{background-position:33.333333% 33.333333%}
+.food-icon.icon-oyster{background-position:66.666667% 33.333333%}
+.food-icon.icon-beef{background-position:100.000000% 33.333333%}
+.food-icon.icon-chicken{background-position:0.000000% 66.666667%}
+.food-icon.icon-sausage{background-position:33.333333% 66.666667%}
+.food-icon.icon-meatball{background-position:66.666667% 66.666667%}
+.food-icon.icon-lotus{background-position:100.000000% 66.666667%}
+.food-icon.icon-naruto{background-position:0.000000% 100.000000%}
+.food-icon.icon-surimi{background-position:33.333333% 100.000000%}
+.food-icon.icon-ginger{background-position:66.666667% 100.000000%}
+.food-icon.icon-beanpaste{background-position:100.000000% 100.000000%}
+.dish-art.sheet2,.food-icon.icon-soy,.food-icon.icon-pea,.food-icon.icon-bamboo,.food-icon.icon-fish,.food-icon.icon-crab,.food-icon.icon-scallop,.food-icon.icon-oyster,.food-icon.icon-beef,.food-icon.icon-chicken,.food-icon.icon-sausage,.food-icon.icon-meatball,.food-icon.icon-lotus,.food-icon.icon-naruto,.food-icon.icon-surimi,.food-icon.icon-ginger,.food-icon.icon-beanpaste{background-image:var(--art2)!important}
+.dish-art.sheet3{background-image:var(--art3)!important}
+.dish-art.sheet4{background-image:var(--art4)!important}
+.dish-art.sheet5{background-image:var(--art5)!important}
+.dish-art.sheet6{background-image:var(--art6)!important}
+.dish-art.sheet7{background-image:var(--art7)!important}
+.dish-art.sheet8{background-image:var(--art8)!important}
+.dish-art.sheet9{background-image:var(--art9)!important}
+.dish-art.sheet10{background-image:var(--art10)!important}
+.dish-art.sheet11{background-image:var(--art11)!important}
+.dish-art.sheet12{background-image:var(--art12)!important}
+.dish-art.sheet13{background-image:var(--art13)!important}
+.dish-art.sheet14{background-image:var(--art14)!important}
+.dish-art.sheet15{background-image:var(--art15)!important}
+.dish-art.sheet16,.icon-book{background-image:var(--art16)!important}
+
+.food-icon,.icon-book {background-size:400% 400%!important;image-rendering:auto;background-repeat:no-repeat}
+.icon-book {background-position:0 100%}
+#codexBody .codex-icon-wrap:has(.codex-ing-icon) {width:52px;height:52px;background:radial-gradient(#ffe5a7,#d59556)}
+#codexBody .codex-ing-icon {width:44px;height:44px}
+#codexBody .codex-card.is-dish,#gameContainer .dish-row {border-color:var(--dish-accent,#82512c)}
+#gameContainer .dish-art.plate,#foodDetail .plate,#codexBody .dish-art.plate {
+ background-color:#482819;border:2px solid var(--dish-accent);border-radius:10px;
+ box-shadow:inset 0 0 9px #2d11087a;
+}
+#codexBody .shadowFood .dish-art.plate {border:none;filter:brightness(.45) grayscale(1)}
+#gameContainer .dish-art:is(.quality-legend,.quality-epic,.quality-myth),#foodDetail .plate {box-shadow:0 0 7px color-mix(in srgb,var(--dish-accent) 48%,transparent)}
+#gameContainer .quality-myth,#foodDetail .quality-myth {animation:prism 3.2s linear infinite}
+@keyframes prism {0%,100%{border-color:#ffa3cb}33%{border-color:#ffe584}66%{border-color:#6bf6ee}}
+#gameContainer .quality-legend:after,#gameContainer .quality-epic:after {content:"✦";position:absolute;right:2%;top:1%;color:var(--dish-accent);animation:glint 1.8s infinite alternate}
+@keyframes glint {from{opacity:.2}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.plate,.plate:after{animation:none!important}}
+
+#lobby nav {gap:5px}
+#lobby nav button {padding:8px 10px;font-size:13px}
+#lobby .welcome {top:71.5%}
+#lobby #summary {font-size:12px}
+#lobby #sheet {padding-top:9%;padding-bottom:32px}
+#lobby #sheet #details {margin:12px auto;gap:6px}
+#lobby #sheet #details p {font-size:14px;padding:6px}
+#lobby #sheet h2 {margin:8px auto}
+.social {margin:auto;border:3px double #fbb758;border-radius:16px;background:linear-gradient(#612b1d,#301718);padding:18px 12px;width:min(94vw,376px);color:#ffe6b2;text-align:center;font:15px/1.45 sans-serif;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+.social::backdrop {background:#1a0c0bd9}
+.social h2 {margin:5px 0 12px;color:#ffcb60;font-size:23px}
+.social p {margin:8px 0}
+.social small {color:#e9c29b;font-size:12px}
+.social button,.fileButton,#foodDetail [data-poster],#newShowcase button.mini {display:inline-block;border:1px solid #ffc472;border-radius:8px;background:linear-gradient(#ffe391,#ffab44);color:#4b210d;padding:9px 11px;font:bold 14px sans-serif;cursor:pointer;box-shadow:0 3px #9e4723;margin:5px 2px}
+.social button[data-dismiss],.social .fileButton,#copyLink,#copySave {color:#ffdeb0;background:#5f3024}
+.social button:disabled{opacity:.55}
+.social button[hidden],#newShowcase .mini[hidden]{display:none!important}
+.social input,.social textarea {width:95%;border:1px solid #b5794e;border-radius:5px;background:#301b17;color:#ffe4b8;padding:8px;user-select:text;touch-action:auto;font:16px sans-serif}
+.social textarea {height:106px}
+#posterImage {display:block;max-width:100%;height:auto;max-height:57vh;max-height:57dvh;margin:auto;user-select:auto;-webkit-touch-callout:default;touch-action:auto;pointer-events:auto}
+#posterImage:not([src]){display:none}
+#posterLink {font-size:13px}
+#posterNote {font-size:13px}
+#chefBody .plate,.chefEgg {width:100px;height:100px;margin:auto;border-radius:15px;background-size:400% 400%;background-color:#421e18}
+.dataGrid {display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:12px}
+.dataGrid div {display:grid;align-content:center;font-size:12px;background:#351914ac;border:1px solid #a15930;border-radius:8px;padding:6px}
+.dataGrid b {color:#ffcf70;font-size:16px}
+#roundShare {padding:4px 9px;margin:-4px 0;background:#ffcf70;color:#592110;border:0;border-radius:6px;font:bold 12px sans-serif;cursor:pointer}
+#newShowcase .mini {font-size:12px!important;padding:6px!important}
+#newShowcase .new-showcase-card {flex-wrap:wrap}
+#newShowcase .new-showcase-copy {min-width:90px}
+#newShowcase .new-showcase-list {overscroll-behavior:contain}
+#assetRetry,#storageNotice {position:fixed;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);z-index:1300;font:bold 12px sans-serif;padding:8px;background:#ffda87;color:#491b10;border:2px solid #682510;white-space:nowrap;border-radius:6px}
+#storageNotice {top:auto;bottom:0}
+#lobby h1 {filter:drop-shadow(0 2px 5px #451c0d)}
+@media(max-width:350px),(max-height:620px){#lobby nav button{padding:6px;font-size:12px}.social button,.fileButton{font-size:13px;padding:8px}#lobby .welcome{gap:7px}#newShowcase .new-showcase-name{font-size:14px}}
+
+#newShowcaseList:has(.souvenir){display:block;text-align:center} #newShowcaseList:has(.souvenir) button.mini{width:auto;padding:7px 10px!important}
+
+:root{--art0:url("assets/style-sample-53dbbedacf.webp");--art1:url("assets/menu1-16dd7a6aab.webp");--art2:url("assets/menu2-b2b0ee0e67.webp");--art3:url("assets/menu3-21e92b4781.webp");--art4:url("assets/menu4-74cc36224c.webp");--art5:url("assets/menu5-c28f179cf2.webp");--art6:url("assets/menu6-39cd73ff86.webp");--art7:url("assets/menu7-62893bbcdd.webp");--art8:url("assets/menu8-13adace846.webp");--art9:url("assets/menu9-44c507f206.webp");--art10:url("assets/menu10-d055f9ed16.webp");--art11:url("assets/menu11-3f70781c54.webp");--art12:url("assets/menu12-720745cf65.webp");--art13:url("assets/menu13-3bb9999faa.webp");--art14:url("assets/menu14-0cdd72c7ed.webp");--art15:url("assets/menu15-6c955f4afc.webp");--art16:url("assets/menu16-f830cb85d3.webp");--artkitchen:url("assets/kitchen-8291eee4b5.webp");--arthall:url("assets/hall-d6f54eed31.webp")}
+body.atHome #gameContainer{background-image:none}body.atHome #collectionBtn .icon-book{background-image:none!important}</style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="连击厨房 · 你会做出哪道离谱料理？">
+<meta property="og:description" content="抽食材，做料理。开锅 10 次，解锁你的厨师人格！">
+<meta property="og:image" content="https://v587wxy.github.io/combo-kitchen/cover.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://v587wxy.github.io/combo-kitchen/"><link rel="canonical" href="https://v587wxy.github.io/combo-kitchen/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" as="image" href="assets/hall-d6f54eed31.webp"></head>
+<body class="atHome"><button id="boot" style="position:fixed;z-index:9999;top:10%" hidden onclick="location.reload()">游戏加载失败，点此重试</button><noscript>请在支持 JavaScript 的手机浏览器中打开本游戏。</noscript>
+  <div class="game-container" id="gameContainer">
+    <!-- 顶部 HUD -->
+    <header class="top-zone" aria-label="游戏数据">
+      <button
+        class="collection-btn"
+        id="collectionBtn"
+        type="button"
+        aria-label="打开图鉴"
+      >
+        <span class="book-icon icon-book" aria-hidden="true"></span>
+        <span class="collection-progress">
+          <b id="collectionProgress">0/268</b>
+          <em>图鉴</em>
+        </span>
+      </button>
+      <span class="score-label">TOTAL SCORE / 总积分</span>
+      <div class="total-line">
+        <span class="total-score" id="totalScore" aria-live="off">0000</span>
+        <span class="score-fire" id="scoreFire" aria-hidden="true" hidden>🔥</span>
+      </div>
+      <div class="round-line">
+        <span>本局得分</span>
+        <b class="round-score" id="roundScore">+0</b>
+      </div>
+      <div class="stats-row">
+        <span>食材 <b id="ingredientStat">12/40</b></span>
+        <span class="stat-sep" aria-hidden="true"></span>
+        <span>抽卡 <b id="drawStat">5</b></span><span id="cookMeter"></span>
+      </div>
+      <div class="unlock-toast" id="unlockToast" role="status" aria-live="polite"></div>
+      <button
+        class="sound-toggle"
+        id="soundToggle"
+        type="button"
+        aria-pressed="true"
+        aria-label="关闭音效"
+      >♪</button>
+    </header>
+
+    <!-- 中部：锅 + 菜肴揭晓 -->
+    <section id="lobby" aria-label="餐厅大厅">
+  <h1><small>✦　暗 黑 料 理　✦</small>连击厨房</h1>
+  <div class="welcome">
+    <button id="enterKitchen">开始烹饪</button>
+    <nav><button id="chefOpen">我的厨房</button><button id="browse">料理图鉴</button><button id="badges">成就</button><button id="options">设置</button></nav>
+    <div id="summary"></div>
+  </div>
+  <div id="sheet" hidden><h2 id="sheetTitle"></h2><div id="details"></div><button id="saveOpen">迁移存档</button><button id="achieveShare">分享成绩</button><button id="backLobby">返回大厅</button></div>
+</section>
+<button id="homeKitchen">大厅</button>
+<div id="growth" role="button" tabindex="0" aria-label="查看升级条件"><span id="goal"></span><div><i id="meter"></i></div></div>
+<section class="pot-zone" id="potZone" aria-label="烹饪锅">
+      <div class="pot-scene" id="potScene">
+        <div class="pot-assembly" id="potAssembly">
+          <div class="pot-lid" id="potLid" aria-hidden="true">
+            <span class="lid-knob"></span>
+          </div>
+          <div class="pot-body" aria-hidden="true"></div>
+          <div class="pot-mouth" aria-hidden="true">
+            <div class="ingredient-tray" id="ingredientTray"></div>
+          </div>
+          <div class="pot-rim" aria-hidden="true"></div>
+          <div class="pot-handle left" aria-hidden="true"></div>
+          <div class="pot-handle right" aria-hidden="true"></div>
+          <div class="pot-fire" aria-hidden="true">
+            <span class="flame f1"></span>
+            <span class="flame f2"></span>
+            <span class="flame f3"></span>
+          </div>
+        </div>
+        <div class="pot-status" id="potStatus">点击抽卡，准备第一锅</div>
+      </div>
+
+      <div class="dish-board" id="dishBoard" hidden aria-live="polite"></div>
+      <div class="steam-layer" id="steamLayer" aria-hidden="true"></div>
+      <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+    </section>
+
+    <!-- 手牌 -->
+    <section class="hand-zone" id="handZone" aria-label="本局抽卡">
+      <div class="hand-head">
+        <span class="label">手牌 <em id="handHint">等待抽卡</em></span>
+        <button id="roundShare" hidden>晒料理</button><span class="hand-count" id="handCount">0 / 5</span>
+      </div>
+      <div class="hand-layout" id="handLayout"></div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="action-zone">
+      <button class="primary-btn" id="drawBtn" type="button">
+        <span class="btn-main" id="drawLabel">抽卡</span>
+        <span class="btn-sub" id="drawSub">长按连抽</span>
+      </button>
+      <button class="skip-btn" id="skipBtn" type="button" hidden>跳过</button>
+      <button
+        class="fast-btn"
+        id="fastBtn"
+        type="button"
+        aria-pressed="false"
+        aria-label="切换三倍速快进"
+      >
+        <span class="fast-glyph">»</span>
+        <span class="fast-label" id="fastLabel">×1</span>
+      </button>
+    </footer>
+
+    <!-- 图鉴 -->
+    <div class="codex-overlay" id="codexOverlay" hidden>
+      <div
+        class="codex-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="codexTitle"
+      >
+        <div class="codex-head">
+          <div class="codex-heading">
+            <div class="codex-kicker">COLLECTION</div>
+            <h2 class="codex-title" id="codexTitle">料理图鉴</h2>
+          </div>
+          <div class="codex-total" id="codexTotal">0/268</div>
+          <button class="codex-close" id="codexClose" type="button" aria-label="关闭图鉴">×</button>
+        </div>
+        <div class="codex-tabs" role="tablist" aria-label="图鉴分类">
+          <button
+            class="codex-tab is-active"
+            id="codexIngredientTab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-tab="ingredients"
+          >食材 <span id="codexIngredientCount">0/40</span></button>
+          <button
+            class="codex-tab"
+            id="codexDishTab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-tab="dishes"
+          >菜肴 <span id="codexDishCount">0/228</span></button>
+        </div>
+        <select id="dishFilter" aria-label="菜谱筛选" hidden><option value="all">全部菜谱 · 点击已收录料理看大图</option><option value="gift">纪念甜点</option><option value="found">已收录</option><option value="combo">同食材大奖 · 3 / 4 / 5 份</option><option value="base">普通</option><option value="advanced">精良</option><option value="rare">稀有</option><option value="epic">史诗</option><option value="legend">传说</option><option value="myth">神话</option></select>
+        <div class="codex-body" id="codexBody"></div>
+        <div class="codex-footer">
+          <button class="codex-reset" id="resetBtn" type="button">重置游戏</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新食材 / 新菜肴放大确认 -->
+    <div class="new-showcase-overlay" id="newShowcase" hidden>
+      <div class="new-showcase-panel" role="dialog" aria-modal="true" aria-labelledby="newShowcaseTitle">
+        <div class="new-showcase-kicker" id="newShowcaseKicker">NEW INGREDIENT</div>
+        <h2 class="new-showcase-title" id="newShowcaseTitle">新食材收录</h2>
+        <p class="new-showcase-sub" id="newShowcaseSub">确认后收入图鉴</p>
+        <div class="new-showcase-list" id="newShowcaseList"></div>
+        <button class="new-showcase-confirm" id="newShowcaseConfirm" type="button">确认收入图鉴</button>
+      </div>
+    </div>
+
+    <!-- 隐藏调试面板：连点总分 5 次 -->
+    <aside class="debug-panel" id="debugPanel" hidden aria-label="调试面板">
+      <div class="debug-head">
+        <strong>DEBUG PANEL</strong>
+        <button class="debug-close" id="debugClose" type="button" aria-label="关闭调试面板">×</button>
+      </div>
+      <div class="debug-grid">
+        <span>总分 <b id="dbgTotal">0</b></span>
+        <span>本局 <b id="dbgRound">0</b></span>
+        <span>解锁次数 <b id="dbgUnlocks">0</b></span>
+        <span>下次阈值 <b id="dbgThreshold">100</b></span>
+        <span>已解锁 <b id="dbgUnlocked">12 / 16</b></span>
+        <span>抽卡数 <b id="dbgDraw">5</b></span>
+        <span>图鉴 <b id="dbgCodex">0 / 42</b></span>
+        <span>传说掉率 <b id="dbgLegendary">0%（总分 &lt; 500）</b></span>
+      </div>
+    </aside>
+
+    <div class="draw-particle-layer" id="drawParticleLayer" aria-hidden="true"></div>
+    <div class="rarity-flash" id="rarityFlash" aria-hidden="true"></div>
+    <div class="screen-flash" id="screenFlash" aria-hidden="true"></div>
+    <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+  </div>
+
+  <div class="flying-layer" id="flyingLayer" aria-hidden="true"></div>
+
+  <dialog id="foodDetail"><div id="detailBody"></div><button id="detailShare">晒料理</button><button id="closeDetail">返回图鉴</button></dialog>
+  <dialog id="chefDialog" class="social">
+<div id="chefBody"></div><button id="chefShare">分享厨师报告</button><button data-dismiss>返回</button>
+</dialog>
+<dialog id="saveDialog" class="social">
+<h2>厨房存档</h2><p id="saveNote" role="status"></p>
+<textarea id="saveData" spellcheck="false" aria-label="存档文本" placeholder="粘贴从另一台设备导出的存档"></textarea>
+<div><button id="export">导出文件</button><button id="copySave">复制文本</button></div>
+<div><label class="fileButton">导入文件<input id="filePick" type="file" accept=".json,application/json" hidden></label><button id="import">导入文本</button></div>
+<button id="restore">恢复最近备份</button><button data-dismiss>返回</button>
+</dialog>
+<dialog id="posterDialog" class="social">
+<img id="posterImage" alt="连击厨房分享海报">
+<p role="status" id="posterNote"></p>
+<input readonly id="posterLink" aria-label="游戏分享地址">
+<div><button id="savePoster">保存图片</button><button id="sendPoster">分享</button><button id="copyLink">复制链接</button></div>
+<button id="retryPoster" hidden>重新生成</button><button data-dismiss>返回</button>
+</dialog>
+<button id="assetRetry" hidden>部分图片未加载 · 点击重试</button>
+<div id="storageNotice" hidden>进度暂时无法保存</div>
+  <script src="assets/game-f2beea2bb2.js" onerror="document.getElementById('boot').hidden=false"></script>
+</body>
+</html>

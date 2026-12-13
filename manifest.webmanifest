@@ -1,0 +1,16 @@
+{
+  "name": "暗黑料理 · 连击厨房",
+  "short_name": "连击厨房",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#44211c",
+  "theme_color": "#44211c",
+  "icons": [
+    {
+      "src": "icon.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
